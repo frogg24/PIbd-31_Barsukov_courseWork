@@ -8,6 +8,6 @@ namespace DataModels.Models
 {
     public interface IDepartmentModel: IId
     {
-        string Name { get; set; }
+        string Name { get; }
     }
 }
