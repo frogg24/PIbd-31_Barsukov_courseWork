@@ -9,14 +9,14 @@ using System.Threading.Tasks;
 
 namespace Contracts.BusinesLogicContracts
 {
-    public interface ILessonGroupsLogic
+    public interface ILessonGroupLogic
     {
-        List<LessonGroupsViewModel>? ReadList(LessonGroupsSearchModel? model);
-        LessonGroupsViewModel? ReadElement(LessonGroupsSearchModel model);
+        List<LessonGroupViewModel>? ReadList(LessonGroupSearchModel? model);
+        LessonGroupViewModel? ReadElement(LessonGroupSearchModel model);
         //bool AddGroupToLesson(int lessonId, int groupId); // Специфический метод
         //bool RemoveGroupFromLesson(int lessonId, int groupId);
-        bool Create(LessonGroupsBindingModel model);
-        bool Update(LessonGroupsBindingModel model);
-        bool Delete(LessonGroupsBindingModel model);
+        bool Create(LessonGroupBindingModel model);
+        bool Update(LessonGroupBindingModel model);
+        bool Delete(LessonGroupBindingModel model);
     }
 }

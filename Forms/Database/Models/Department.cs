@@ -27,6 +27,7 @@ namespace Database.Models
 
             return new Department()
             {
+                Id = model.Id,
                 Name = model.Name,
             };
         }

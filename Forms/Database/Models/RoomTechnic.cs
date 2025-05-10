@@ -47,6 +47,7 @@ namespace Database.Models
         {
             if (model == null) return;
 
+            //TODO не уверен что апдейт вообще нужен для промежуточных сущностей
             TechnicId = model.TechnicId;
             RoomId = model.RoomId;
             Quantity = model.Quantity;

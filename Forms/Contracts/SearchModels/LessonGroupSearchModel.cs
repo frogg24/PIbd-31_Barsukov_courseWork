@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace Contracts.SearchModels
 {
-    public class LessonGroupsSearchModel
+    public class LessonGroupSearchModel
     {
         public int? Id { get; set; }
         public int? LessonId { get; set; }

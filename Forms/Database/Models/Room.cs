@@ -26,6 +26,8 @@ namespace Database.Models
         public virtual List<RoomTechnic> RoomTechnics { get; set; } = new();
         [ForeignKey("RoomId")]
         public virtual List<History> Histories { get; set; } = new();
+        [ForeignKey("RoomId")]
+        public virtual List<Lesson> Lessons { get; set; } = new();
 
         public static Room? Create(RoomBindingModel model)
         {
