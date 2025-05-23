@@ -10,9 +10,8 @@ namespace Contracts.SearchModels
     {
         public int? Id { get; set; }
         public int? RoomId { get; set; }
-        public string? Day { get; set; }
-        public TimeSpan? TimeFrom { get; set; }
-        public TimeSpan? TimeTo { get; set; }
+        public DayOfWeek? Day { get; set; }
+        public int? Time { get; set; } //номер пары
         public int? SubjectId { get; set; }
     }
 }

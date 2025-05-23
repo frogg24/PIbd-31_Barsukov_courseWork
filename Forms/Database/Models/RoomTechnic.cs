@@ -23,11 +23,8 @@ namespace Database.Models
 
         [Required]
         public int Quantity { get; private set; }
-
-        [ForeignKey("TechnicId")]
         public virtual Technic Technic { get; set; }
 
-        [ForeignKey("RoomId")]
         public virtual Room Room { get; set; }
 
         public static RoomTechnic? Create(RoomTechnicBindingModel model)

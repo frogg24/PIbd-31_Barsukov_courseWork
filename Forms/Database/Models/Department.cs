@@ -36,7 +36,6 @@ namespace Database.Models
         {
             if (model == null) return;
 
-            //TODO мне кажется опять таки убрать изменение истории аудитории
             Name = model.Name;
         }
 

@@ -20,7 +20,9 @@ namespace Database.Models
    
         [Required]
         public int GroupId { get; private set; }
+        public virtual Lesson Lesson { get; set; }
 
+        public virtual Technic Technic { get; set; }
         public static LessonGroup? Create(LessonGroupBindingModel model)
         {
             if (model == null) return null;

@@ -9,7 +9,7 @@ namespace DataModels.Models
     public interface ILessonModel : IId
     {
         int RoomId { get; }
-        DayOfWeek Day { get; } //доделать перечисление
+        DayOfWeek Day { get; }
         int Time { get; } //номер пары
         int SubjectId { get; }
     }

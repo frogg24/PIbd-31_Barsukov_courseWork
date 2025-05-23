@@ -1,7 +1,15 @@
+using BusinessLogic;
+using Contracts.BusinesLogicContracts;
+using Contracts.StorageContracts;
+using Database.Implements;
+using Microsoft.Extensions.DependencyInjection;
+
 namespace Forms
 {
     internal static class Program
     {
+        private static ServiceProvider? _serviceProvider;
+        public static ServiceProvider? ServiceProvider => _serviceProvider;
         /// <summary>
         ///  The main entry point for the application.
         /// </summary>
@@ -11,7 +19,42 @@ namespace Forms
             // To customize application configuration such as set high DPI settings or default font,
             // see https://aka.ms/applicationconfiguration.
             ApplicationConfiguration.Initialize();
-            Application.Run(new Form1());
+            var services = new ServiceCollection();
+            ConfigureServices(services);
+            _serviceProvider = services.BuildServiceProvider();
+            Application.Run(_serviceProvider.GetRequiredService<Form1>());
+        }
+
+        private static void ConfigureServices(ServiceCollection services)
+        {
+            //services.AddLogging(option =>
+            //{
+            //    option.SetMinimumLevel(LogLevel.Information);
+            //    option.AddNLog("nlog.config");
+            //});
+            services.AddTransient<IBuildingStorage, BuildingStorage>();
+            services.AddTransient<IGroupStorage, GroupStorage>();
+            services.AddTransient<IDepartmentStorage, DepartmentStorage>();
+            services.AddTransient<IHistoryStorage, HistoryStorage>();
+            services.AddTransient<ILessonStorage, LessonStorage>();
+            services.AddTransient<ILessonGroupStorage, LessonGroupStorage>();
+            services.AddTransient<IRoomStorage, RoomStorage>();
+            services.AddTransient<IRoomTechnicStorage, RoomTechnicStorage>();
+            services.AddTransient<ISubjectStorage, SubjectStorage>();
+            services.AddTransient<ITechnicStorage, TechnicStorage>();
+
+            services.AddTransient<IBuildingLogic, BuildingLogic>();
+            services.AddTransient<IGroupLogic, GroupLogic>();
+            services.AddTransient<IDepartmentLogic, DepartmentLogic>();
+            services.AddTransient<IHistoryLogic, HistoryLogic>();
+            services.AddTransient<ILessonLogic, LessonLogic>();
+            services.AddTransient<ILessonGroupLogic, LessonGroupLogic>();
+            services.AddTransient<IRoomLogic, RoomLogic>();
+            services.AddTransient<IRoomTechnicLogic, RoomTechnicLogic>();
+            services.AddTransient<ISubjectLogic, SubjectLogic>();
+            services.AddTransient<ITechnicLogic, TechnicLogic>();
+
+            services.AddTransient<Form1>();
         }
     }
 }
