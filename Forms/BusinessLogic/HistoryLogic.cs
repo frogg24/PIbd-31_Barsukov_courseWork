@@ -20,10 +20,10 @@ namespace BusinessLogic
             //_logger = logger;
             _historyStorage = HistoryStorage;
         }
-        public List<HistoryViewModel>? ReadList(HistorySearchModel? model)
+        public async Task<List<HistoryViewModel>?> ReadList(HistorySearchModel? model)
         {
             //_logger.LogInformation("ReadList. HistoryName:{HistoryName}. Id:{Id}", model?.HistoryName, model?.Id);
-            var list = model == null ? _historyStorage.GetFullList() : _historyStorage.GetFilteredList(model);
+            var list = model == null ?await _historyStorage.GetFullList() : await _historyStorage.GetFilteredList(model);
             if (list == null)
             {
                 //_logger.LogWarning("ReadList return null list");
@@ -32,14 +32,14 @@ namespace BusinessLogic
             //_logger.LogInformation("ReadList. Count:{Count}", list.Count);
             return list;
         }
-        public HistoryViewModel? ReadElement(HistorySearchModel model)
+        public async Task<HistoryViewModel?> ReadElement(HistorySearchModel model)
         {
             if (model == null)
             {
                 throw new ArgumentNullException(nameof(model));
             }
             //_logger.LogInformation("ReadElement. HistoryName:{HistoryName}. Id:{Id}", model.HistoryName, model.Id);
-            var element = _historyStorage.GetElement(model);
+            var element = await _historyStorage.GetElement(model);
             if (element == null)
             {
                 //_logger.LogWarning("ReadElement element not found");
@@ -48,31 +48,34 @@ namespace BusinessLogic
             //_logger.LogInformation("ReadElement find. Id:{Id}", element.Id);
             return element;
         }
-        public bool Create(HistoryBindingModel model)
+        public async Task<bool> Create(HistoryBindingModel model)
         {
             CheckModel(model);
-            if (_historyStorage.Insert(model) == null)
+            var result = await _historyStorage.Insert(model);
+            if ( result == null)
             {
                 //_logger.LogWarning("Insert operation failed");
                 return false;
             }
             return true;
         }
-        public bool Update(HistoryBindingModel model)
+        public async Task<bool> Update(HistoryBindingModel model)
         {
             CheckModel(model);
-            if (_historyStorage.Update(model) == null)
+            var result = await _historyStorage.Update(model);
+            if ( result == null)
             {
                 //_logger.LogWarning("Update operation failed");
                 return false;
             }
             return true;
         }
-        public bool Delete(HistoryBindingModel model)
+        public async Task<bool> Delete(HistoryBindingModel model)
         {
             CheckModel(model, false);
             //_logger.LogInformation("Delete. Id:{Id}", model.Id);
-            if (_historyStorage.Delete(model) == null)
+            var result = await _historyStorage.Delete(model);
+            if ( result == null)
             {
                 //_logger.LogWarning("Delete operation failed");
                 return false;

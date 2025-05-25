@@ -11,11 +11,11 @@ namespace Contracts.StorageContracts
 {
     public interface IHistoryStorage
     {
-        List<HistoryViewModel> GetFullList();
-        List<HistoryViewModel> GetFilteredList(HistorySearchModel model);
-        HistoryViewModel? GetElement(HistorySearchModel model);
-        HistoryViewModel? Insert(HistoryBindingModel model);
-        HistoryViewModel? Update(HistoryBindingModel model);
-        HistoryViewModel? Delete(HistoryBindingModel model);
+        Task<List<HistoryViewModel>> GetFullList();
+        Task<List<HistoryViewModel>> GetFilteredList(HistorySearchModel model);
+        Task<HistoryViewModel?> GetElement(HistorySearchModel model);
+        Task<HistoryViewModel?> Insert(HistoryBindingModel model);
+        Task<HistoryViewModel?> Update(HistoryBindingModel model);
+        Task<HistoryViewModel?> Delete(HistoryBindingModel model);
     }
 }

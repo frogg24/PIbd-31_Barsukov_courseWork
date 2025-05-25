@@ -11,10 +11,10 @@ namespace Contracts.BusinesLogicContracts
 {
     public interface IBuildingLogic
     {
-        List<BuildingViewModel>? ReadList(BuildingSearchModel? model);
-        BuildingViewModel? ReadElement(BuildingSearchModel model);
-        bool Create(BuildingBindingModel model);
-        bool Update(BuildingBindingModel model);
-        bool Delete(BuildingBindingModel model);
+        Task<List<BuildingViewModel>?> ReadList(BuildingSearchModel? model);
+        Task<BuildingViewModel?> ReadElement(BuildingSearchModel model);
+        Task<bool> Create(BuildingBindingModel model);
+        Task<bool> Update(BuildingBindingModel model);
+        Task<bool> Delete(BuildingBindingModel model);
     }
 }

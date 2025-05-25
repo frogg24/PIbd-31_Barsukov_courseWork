@@ -3,6 +3,7 @@ using Contracts.SearchModels;
 using Contracts.StorageContracts;
 using Contracts.ViewModels;
 using Database.Models;
+using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -13,12 +14,12 @@ namespace Database.Implements
 {
     public class TechnicStorage: ITechnicStorage
     {
-        public List<TechnicViewModel> GetFullList()
+        public async Task<List<TechnicViewModel>> GetFullList()
         {
             using var context = new UniversityDatabase();
-            return context.Technics.Select(x => x.GetViewModel).ToList();
+            return await context.Technics.Select(x => x.GetViewModel).ToListAsync();
         }
-        public List<TechnicViewModel> GetFilteredList(TechnicSearchModel model)
+        public async Task<List<TechnicViewModel>> GetFilteredList(TechnicSearchModel model)
         {
             using var context = new UniversityDatabase();
 
@@ -33,30 +34,28 @@ namespace Database.Implements
                 query = query.Where(x => x.Name == model.Name);
             }
 
-            return query.Select(x => x.GetViewModel).ToList();
+            return await query.Select(x => x.GetViewModel).ToListAsync();
         }
 
-        public TechnicViewModel? GetElement(TechnicSearchModel model)
+        public async Task<TechnicViewModel?> GetElement(TechnicSearchModel model)
         {
             using var context = new UniversityDatabase();
 
             if (model.Id.HasValue)
             {
-                return context.Technics
-                    .FirstOrDefault(x => x.Id == model.Id.Value)?
-                    .GetViewModel;
+                var tec = await context.Technics.FirstOrDefaultAsync(x => x.Id == model.Id.Value);
+                return tec?.GetViewModel;
             }
 
             if (!string.IsNullOrEmpty(model.Name))
             {
-                return context.Technics
-                    .FirstOrDefault(x => x.Name.Equals(model.Name, StringComparison.OrdinalIgnoreCase))?
-                    .GetViewModel;
+                var tec = await context.Technics.FirstOrDefaultAsync(x => x.Name.Equals(model.Name, StringComparison.OrdinalIgnoreCase));
+                return tec?.GetViewModel;
             }
 
             return null;
         }
-        public TechnicViewModel? Insert(TechnicBindingModel model)
+        public async Task<TechnicViewModel?> Insert(TechnicBindingModel model)
         {
             var newTechnic = Technic.Create(model);
             if (newTechnic == null)
@@ -64,30 +63,30 @@ namespace Database.Implements
                 return null;
             }
             using var context = new UniversityDatabase();
-            context.Technics.Add(newTechnic);
-            context.SaveChanges();
+            await context.Technics.AddAsync(newTechnic);
+            await context.SaveChangesAsync();
             return newTechnic.GetViewModel;
         }
-        public TechnicViewModel? Update(TechnicBindingModel model)
+        public async Task<TechnicViewModel?> Update(TechnicBindingModel model)
         {
             using var context = new UniversityDatabase();
-            var Technic = context.Technics.FirstOrDefault(x => x.Id == model.Id);
+            var Technic = await context.Technics.FirstOrDefaultAsync(x => x.Id == model.Id);
             if (Technic == null)
             {
                 return null;
             }
             Technic.Update(model);
-            context.SaveChanges();
+            await context.SaveChangesAsync();
             return Technic.GetViewModel;
         }
-        public TechnicViewModel? Delete(TechnicBindingModel model)
+        public async Task<TechnicViewModel?> Delete(TechnicBindingModel model)
         {
             using var context = new UniversityDatabase();
-            var Technic = context.Technics.FirstOrDefault(x => x.Id == model.Id);
+            var Technic = await context.Technics.FirstOrDefaultAsync(x => x.Id == model.Id);
             if (Technic != null)
             {
                 context.Technics.Remove(Technic);
-                context.SaveChanges();
+                await context.SaveChangesAsync();
                 return Technic.GetViewModel;
             }
             return null;

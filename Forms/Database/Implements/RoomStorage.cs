@@ -3,6 +3,7 @@ using Contracts.SearchModels;
 using Contracts.StorageContracts;
 using Contracts.ViewModels;
 using Database.Models;
+using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -13,12 +14,12 @@ namespace Database.Implements
 {
     public class RoomStorage: IRoomStorage
     {
-        public List<RoomViewModel> GetFullList()
+        public async Task<List<RoomViewModel>> GetFullList()
         {
             using var context = new UniversityDatabase();
-            return context.Rooms.Select(x => x.GetViewModel).ToList();
+            return await context.Rooms.Select(x => x.GetViewModel).ToListAsync();
         }
-        public List<RoomViewModel> GetFilteredList(RoomSearchModel model)
+        public async Task<List<RoomViewModel>> GetFilteredList(RoomSearchModel model)
         {
             using var context = new UniversityDatabase();
 
@@ -41,18 +42,17 @@ namespace Database.Implements
                 query = query.Where(x => x.BuildingId == model.BuildingId.Value);
             }
 
-            return query.Select(x => x.GetViewModel).ToList();
+            return await query.Select(x => x.GetViewModel).ToListAsync();
         }
 
-        public RoomViewModel? GetElement(RoomSearchModel model)
+        public async Task<RoomViewModel?> GetElement(RoomSearchModel model)
         {
             using var context = new UniversityDatabase();
 
             if (model.Id.HasValue)
             {
-                return context.Rooms
-                    .FirstOrDefault(x => x.Id == model.Id.Value)?
-                    .GetViewModel;
+                var r = await context.Rooms.FirstOrDefaultAsync(x => x.Id == model.Id.Value);
+                return r?.GetViewModel;
             }
 
             var query = context.Rooms.AsQueryable();
@@ -68,10 +68,10 @@ namespace Database.Implements
             {
                 query = query.Where(x => x.BuildingId == model.BuildingId.Value);
             }
-
-            return query.FirstOrDefault()?.GetViewModel;
+            var room = await query.FirstOrDefaultAsync();
+            return room?.GetViewModel;
         }
-        public RoomViewModel? Insert(RoomBindingModel model)
+        public async Task<RoomViewModel?> Insert(RoomBindingModel model)
         {
             var newRoom = Room.Create(model);
             if (newRoom == null)
@@ -79,30 +79,30 @@ namespace Database.Implements
                 return null;
             }
             using var context = new UniversityDatabase();
-            context.Rooms.Add(newRoom);
-            context.SaveChanges();
+            await context.Rooms.AddAsync(newRoom);
+            await context.SaveChangesAsync();
             return newRoom.GetViewModel;
         }
-        public RoomViewModel? Update(RoomBindingModel model)
+        public async Task<RoomViewModel?> Update(RoomBindingModel model)
         {
             using var context = new UniversityDatabase();
-            var Room = context.Rooms.FirstOrDefault(x => x.Id == model.Id);
+            var Room = await context.Rooms.FirstOrDefaultAsync(x => x.Id == model.Id);
             if (Room == null)
             {
                 return null;
             }
             Room.Update(model);
-            context.SaveChanges();
+            await context.SaveChangesAsync();
             return Room.GetViewModel;
         }
-        public RoomViewModel? Delete(RoomBindingModel model)
+        public async Task<RoomViewModel?> Delete(RoomBindingModel model)
         {
             using var context = new UniversityDatabase();
-            var Room = context.Rooms.FirstOrDefault(x => x.Id == model.Id);
+            var Room = await context.Rooms.FirstOrDefaultAsync(x => x.Id == model.Id);
             if (Room != null)
             {
                 context.Rooms.Remove(Room);
-                context.SaveChanges();
+                await context.SaveChangesAsync();
                 return Room.GetViewModel;
             }
             return null;

@@ -20,10 +20,10 @@ namespace BusinessLogic
             //_logger = logger;
             _departmentStorage = DepartmentStorage;
         }
-        public List<DepartmentViewModel>? ReadList(DepartmentSearchModel? model)
+        public async Task<List<DepartmentViewModel>?> ReadList(DepartmentSearchModel? model)
         {
             //_logger.LogInformation("ReadList. DepartmentName:{DepartmentName}. Id:{Id}", model?.DepartmentName, model?.Id);
-            var list = model == null ? _departmentStorage.GetFullList() : _departmentStorage.GetFilteredList(model);
+            var list = model == null ? await _departmentStorage.GetFullList() : await _departmentStorage.GetFilteredList(model);
             if (list == null)
             {
                 //_logger.LogWarning("ReadList return null list");
@@ -32,14 +32,14 @@ namespace BusinessLogic
             //_logger.LogInformation("ReadList. Count:{Count}", list.Count);
             return list;
         }
-        public DepartmentViewModel? ReadElement(DepartmentSearchModel model)
+        public async Task<DepartmentViewModel?> ReadElement(DepartmentSearchModel model)
         {
             if (model == null)
             {
                 throw new ArgumentNullException(nameof(model));
             }
             //_logger.LogInformation("ReadElement. DepartmentName:{DepartmentName}. Id:{Id}", model.DepartmentName, model.Id);
-            var element = _departmentStorage.GetElement(model);
+            var element = await _departmentStorage.GetElement(model);
             if (element == null)
             {
                 //_logger.LogWarning("ReadElement element not found");
@@ -48,31 +48,34 @@ namespace BusinessLogic
             //_logger.LogInformation("ReadElement find. Id:{Id}", element.Id);
             return element;
         }
-        public bool Create(DepartmentBindingModel model)
+        public async Task<bool> Create(DepartmentBindingModel model)
         {
             CheckModel(model);
-            if (_departmentStorage.Insert(model) == null)
+            var result = await _departmentStorage.Insert(model);
+            if ( result== null)
             {
                 //_logger.LogWarning("Insert operation failed");
                 return false;
             }
             return true;
         }
-        public bool Update(DepartmentBindingModel model)
+        public async Task<bool> Update(DepartmentBindingModel model)
         {
             CheckModel(model);
-            if (_departmentStorage.Update(model) == null)
+            var result = await _departmentStorage.Update(model);
+            if ( result == null)
             {
                 //_logger.LogWarning("Update operation failed");
                 return false;
             }
             return true;
         }
-        public bool Delete(DepartmentBindingModel model)
+        public async Task<bool> Delete(DepartmentBindingModel model)
         {
             CheckModel(model, false);
             //_logger.LogInformation("Delete. Id:{Id}", model.Id);
-            if (_departmentStorage.Delete(model) == null)
+            var result = await (_departmentStorage.Delete(model));
+            if (result == null)
             {
                 //_logger.LogWarning("Delete operation failed");
                 return false;

@@ -20,10 +20,10 @@ namespace BusinessLogic
             //_logger = logger;
             _lessonGroupStorage = LessonGroupStorage;
         }
-        public List<LessonGroupViewModel>? ReadList(LessonGroupSearchModel? model)
+        public async Task<List<LessonGroupViewModel>?> ReadList(LessonGroupSearchModel? model)
         {
             //_logger.LogInformation("ReadList. LessonGroupName:{LessonGroupName}. Id:{Id}", model?.LessonGroupName, model?.Id);
-            var list = model == null ? _lessonGroupStorage.GetFullList() : _lessonGroupStorage.GetFilteredList(model);
+            var list = model == null ? await _lessonGroupStorage.GetFullList() : await _lessonGroupStorage.GetFilteredList(model);
             if (list == null)
             {
                 //_logger.LogWarning("ReadList return null list");
@@ -32,14 +32,14 @@ namespace BusinessLogic
             //_logger.LogInformation("ReadList. Count:{Count}", list.Count);
             return list;
         }
-        public LessonGroupViewModel? ReadElement(LessonGroupSearchModel model)
+        public async Task<LessonGroupViewModel?> ReadElement(LessonGroupSearchModel model)
         {
             if (model == null)
             {
                 throw new ArgumentNullException(nameof(model));
             }
             //_logger.LogInformation("ReadElement. LessonGroupName:{LessonGroupName}. Id:{Id}", model.LessonGroupName, model.Id);
-            var element = _lessonGroupStorage.GetElement(model);
+            var element = await _lessonGroupStorage.GetElement(model);
             if (element == null)
             {
                 //_logger.LogWarning("ReadElement element not found");
@@ -48,31 +48,34 @@ namespace BusinessLogic
             //_logger.LogInformation("ReadElement find. Id:{Id}", element.Id);
             return element;
         }
-        public bool Create(LessonGroupBindingModel model)
+        public async Task<bool> Create(LessonGroupBindingModel model)
         {
             CheckModel(model);
-            if (_lessonGroupStorage.Insert(model) == null)
+            var result = await _lessonGroupStorage.Insert(model);
+            if (result == null)
             {
                 //_logger.LogWarning("Insert operation failed");
                 return false;
             }
             return true;
         }
-        public bool Update(LessonGroupBindingModel model)
+        public async Task<bool> Update(LessonGroupBindingModel model)
         {
             CheckModel(model);
-            if (_lessonGroupStorage.Update(model) == null)
+            var result = await _lessonGroupStorage.Update(model);
+            if (result == null)
             {
                 //_logger.LogWarning("Update operation failed");
                 return false;
             }
             return true;
         }
-        public bool Delete(LessonGroupBindingModel model)
+        public async Task<bool> Delete(LessonGroupBindingModel model)
         {
             CheckModel(model);
             //_logger.LogInformation("Delete. Id:{Id}", model.Id);
-            if (_lessonGroupStorage.Delete(model) == null)
+            var result = await _lessonGroupStorage.Delete(model);
+            if (result == null)
             {
                 //_logger.LogWarning("Delete operation failed");
                 return false;

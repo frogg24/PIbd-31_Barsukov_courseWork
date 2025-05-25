@@ -11,11 +11,11 @@ namespace Contracts.StorageContracts
 {
     public interface IDepartmentStorage
     {
-        List<DepartmentViewModel> GetFullList();
-        List<DepartmentViewModel> GetFilteredList(DepartmentSearchModel model);
-        DepartmentViewModel? GetElement(DepartmentSearchModel model);
-        DepartmentViewModel? Insert(DepartmentBindingModel model);
-        DepartmentViewModel? Update(DepartmentBindingModel model);
-        DepartmentViewModel? Delete(DepartmentBindingModel model);
+        Task<List<DepartmentViewModel>> GetFullList();
+        Task<List<DepartmentViewModel>> GetFilteredList(DepartmentSearchModel model);
+        Task<DepartmentViewModel?> GetElement(DepartmentSearchModel model);
+        Task<DepartmentViewModel?> Insert(DepartmentBindingModel model);
+        Task<DepartmentViewModel?> Update(DepartmentBindingModel model);
+        Task<DepartmentViewModel?> Delete(DepartmentBindingModel model);
     }
 }

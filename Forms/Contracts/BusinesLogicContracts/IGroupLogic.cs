@@ -11,10 +11,10 @@ namespace Contracts.BusinesLogicContracts
 {
     public interface IGroupLogic
     {
-        List<GroupViewModel>? ReadList(GroupSearchModel? model);
-        GroupViewModel? ReadElement(GroupSearchModel model);
-        bool Create(GroupBindingModel model);
-        bool Update(GroupBindingModel model);
-        bool Delete(GroupBindingModel model);
+        Task<List<GroupViewModel>?> ReadList(GroupSearchModel? model);
+        Task<GroupViewModel?> ReadElement(GroupSearchModel model);
+        Task<bool> Create(GroupBindingModel model);
+        Task<bool> Update(GroupBindingModel model);
+        Task<bool> Delete(GroupBindingModel model);
     }
 }

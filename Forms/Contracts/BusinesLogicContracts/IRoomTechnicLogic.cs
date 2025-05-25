@@ -11,12 +11,12 @@ namespace Contracts.BusinesLogicContracts
 {
     public interface IRoomTechnicLogic
     {
-        List<RoomTechnicViewModel>? ReadList(RoomTechnicSearchModel? model);
-        RoomTechnicViewModel? ReadElement(RoomTechnicSearchModel model);
+        Task<List<RoomTechnicViewModel>?> ReadList(RoomTechnicSearchModel? model);
+        Task<RoomTechnicViewModel?> ReadElement(RoomTechnicSearchModel model);
         //bool AddGroupToLesson(int lessonId, int groupId); // Специфический метод
         //bool RemoveGroupFromLesson(int lessonId, int groupId);
-        bool Create(RoomTechnicBindingModel model);
-        bool Update(RoomTechnicBindingModel model);
-        bool Delete(RoomTechnicBindingModel model);
+        Task<bool> Create(RoomTechnicBindingModel model);
+        Task<bool> Update(RoomTechnicBindingModel model);
+        Task<bool> Delete(RoomTechnicBindingModel model);
     }
 }

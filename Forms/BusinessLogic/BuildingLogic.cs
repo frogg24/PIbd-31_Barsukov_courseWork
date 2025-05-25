@@ -20,10 +20,10 @@ namespace BusinessLogic
             //_logger = logger;
             _buildingStorage = buildingStorage;
         }
-        public List<BuildingViewModel>? ReadList(BuildingSearchModel? model)
+        public async Task<List<BuildingViewModel>?> ReadList(BuildingSearchModel? model)
         {
             //_logger.LogInformation("ReadList. BuildingName:{BuildingName}. Id:{Id}", model?.BuildingName, model?.Id);
-            var list = model == null ? _buildingStorage.GetFullList() : _buildingStorage.GetFilteredList(model);
+            var list = model == null ? await _buildingStorage.GetFullList() : await _buildingStorage.GetFilteredList(model);
             if (list == null)
             {
                 //_logger.LogWarning("ReadList return null list");
@@ -32,14 +32,14 @@ namespace BusinessLogic
             //_logger.LogInformation("ReadList. Count:{Count}", list.Count);
             return list;
         }
-        public BuildingViewModel? ReadElement(BuildingSearchModel model)
+        public async Task<BuildingViewModel?> ReadElement(BuildingSearchModel model)
         {
             if (model == null)
             {
                 throw new ArgumentNullException(nameof(model));
             }
             //_logger.LogInformation("ReadElement. BuildingName:{BuildingName}. Id:{Id}", model.BuildingName, model.Id);
-            var element = _buildingStorage.GetElement(model);
+            var element = await _buildingStorage.GetElement(model);
             if (element == null)
             {
                 //_logger.LogWarning("ReadElement element not found");
@@ -48,31 +48,34 @@ namespace BusinessLogic
             //_logger.LogInformation("ReadElement find. Id:{Id}", element.Id);
             return element;
         }
-        public bool Create(BuildingBindingModel model)
+        public async Task<bool> Create(BuildingBindingModel model)
         {
             CheckModel(model);
-            if (_buildingStorage.Insert(model) == null)
+            var result = await _buildingStorage.Insert(model);
+            if (result == null)
             {
                 //_logger.LogWarning("Insert operation failed");
                 return false;
             }
             return true;
         }
-        public bool Update(BuildingBindingModel model)
+        public async Task<bool> Update(BuildingBindingModel model)
         {
             CheckModel(model);
-            if (_buildingStorage.Update(model) == null)
+            var result = await _buildingStorage.Update(model);
+            if (result == null)
             {
                 //_logger.LogWarning("Update operation failed");
                 return false;
             }
             return true;
         }
-        public bool Delete(BuildingBindingModel model)
+        public async Task<bool> Delete(BuildingBindingModel model)
         {
             CheckModel(model, false);
             //_logger.LogInformation("Delete. Id:{Id}", model.Id);
-            if (_buildingStorage.Delete(model) == null)
+            var result = await _buildingStorage.Delete(model);
+            if (result == null)
             {
                 //_logger.LogWarning("Delete operation failed");
                 return false;

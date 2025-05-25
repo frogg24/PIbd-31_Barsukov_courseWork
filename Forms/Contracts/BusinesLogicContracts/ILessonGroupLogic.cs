@@ -11,12 +11,12 @@ namespace Contracts.BusinesLogicContracts
 {
     public interface ILessonGroupLogic
     {
-        List<LessonGroupViewModel>? ReadList(LessonGroupSearchModel? model);
-        LessonGroupViewModel? ReadElement(LessonGroupSearchModel model);
+        Task<List<LessonGroupViewModel>?> ReadList(LessonGroupSearchModel? model);
+        Task<LessonGroupViewModel?> ReadElement(LessonGroupSearchModel model);
         //bool AddGroupToLesson(int lessonId, int groupId); // Специфический метод
         //bool RemoveGroupFromLesson(int lessonId, int groupId);
-        bool Create(LessonGroupBindingModel model);
-        bool Update(LessonGroupBindingModel model);
-        bool Delete(LessonGroupBindingModel model);
+        Task<bool> Create(LessonGroupBindingModel model);
+        Task<bool> Update(LessonGroupBindingModel model);
+        Task<bool> Delete(LessonGroupBindingModel model);
     }
 }

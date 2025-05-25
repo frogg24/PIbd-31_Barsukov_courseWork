@@ -11,11 +11,11 @@ namespace Contracts.BusinesLogicContracts
 {
     public interface IRoomLogic
     {
-        List<RoomViewModel>? ReadList(RoomSearchModel? model);
-        RoomViewModel? ReadElement(RoomSearchModel model);
-        bool CheckAvailability(int roomId); // Специфическая логика
-        bool Create(RoomBindingModel model);
-        bool Update(RoomBindingModel model);
-        bool Delete(RoomBindingModel model);
+        Task<List<RoomViewModel>?> ReadList(RoomSearchModel? model);
+        Task<RoomViewModel?> ReadElement(RoomSearchModel model);
+        Task<bool> CheckAvailability(int roomId); // Специфическая логика
+        Task<bool> Create(RoomBindingModel model);
+        Task<bool> Update(RoomBindingModel model);
+        Task<bool> Delete(RoomBindingModel model);
     }
 }

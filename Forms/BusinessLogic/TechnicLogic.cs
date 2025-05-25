@@ -20,10 +20,10 @@ namespace BusinessLogic
             //_logger = logger;
             _technicStorage = TechnicStorage;
         }
-        public List<TechnicViewModel>? ReadList(TechnicSearchModel? model)
+        public async Task<List<TechnicViewModel>?> ReadList(TechnicSearchModel? model)
         {
             //_logger.LogInformation("ReadList. TechnicName:{TechnicName}. Id:{Id}", model?.TechnicName, model?.Id);
-            var list = model == null ? _technicStorage.GetFullList() : _technicStorage.GetFilteredList(model);
+            var list = model == null ? await _technicStorage.GetFullList() : await _technicStorage.GetFilteredList(model);
             if (list == null)
             {
                 //_logger.LogWarning("ReadList return null list");
@@ -32,14 +32,14 @@ namespace BusinessLogic
             //_logger.LogInformation("ReadList. Count:{Count}", list.Count);
             return list;
         }
-        public TechnicViewModel? ReadElement(TechnicSearchModel model)
+        public async Task<TechnicViewModel?> ReadElement(TechnicSearchModel model)
         {
             if (model == null)
             {
                 throw new ArgumentNullException(nameof(model));
             }
             //_logger.LogInformation("ReadElement. TechnicName:{TechnicName}. Id:{Id}", model.TechnicName, model.Id);
-            var element = _technicStorage.GetElement(model);
+            var element = await _technicStorage.GetElement(model);
             if (element == null)
             {
                 //_logger.LogWarning("ReadElement element not found");
@@ -48,31 +48,34 @@ namespace BusinessLogic
             //_logger.LogInformation("ReadElement find. Id:{Id}", element.Id);
             return element;
         }
-        public bool Create(TechnicBindingModel model)
+        public async Task<bool> Create(TechnicBindingModel model)
         {
             CheckModel(model);
-            if (_technicStorage.Insert(model) == null)
+            var result = await _technicStorage.Insert(model);
+            if ( result == null)
             {
                 //_logger.LogWarning("Insert operation failed");
                 return false;
             }
             return true;
         }
-        public bool Update(TechnicBindingModel model)
+        public async Task<bool> Update(TechnicBindingModel model)
         {
             CheckModel(model);
-            if (_technicStorage.Update(model) == null)
+            var result = await _technicStorage.Update(model);
+            if ( result == null)
             {
                 //_logger.LogWarning("Update operation failed");
                 return false;
             }
             return true;
         }
-        public bool Delete(TechnicBindingModel model)
+        public async Task<bool> Delete(TechnicBindingModel model)
         {
             CheckModel(model, false);
             //_logger.LogInformation("Delete. Id:{Id}", model.Id);
-            if (_technicStorage.Delete(model) == null)
+            var result = await _technicStorage.Delete(model);
+            if ( result == null)
             {
                 //_logger.LogWarning("Delete operation failed");
                 return false;

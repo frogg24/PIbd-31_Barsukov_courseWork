@@ -11,11 +11,11 @@ namespace Contracts.StorageContracts
 {
     public interface IGroupStorage
     {
-        List<GroupViewModel> GetFullList();
-        List<GroupViewModel> GetFilteredList(GroupSearchModel model);
-        GroupViewModel? GetElement(GroupSearchModel model);
-        GroupViewModel? Insert(GroupBindingModel model);
-        GroupViewModel? Update(GroupBindingModel model);
-        GroupViewModel? Delete(GroupBindingModel model);
+        Task<List<GroupViewModel>> GetFullList();
+        Task<List<GroupViewModel>> GetFilteredList(GroupSearchModel model);
+        Task<GroupViewModel?> GetElement(GroupSearchModel model);
+        Task<GroupViewModel?> Insert(GroupBindingModel model);
+        Task<GroupViewModel?> Update(GroupBindingModel model);
+        Task<GroupViewModel?> Delete(GroupBindingModel model);
     }
 }

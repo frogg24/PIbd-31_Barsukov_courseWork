@@ -11,10 +11,10 @@ namespace Contracts.BusinesLogicContracts
 {
     public interface ITechnicLogic
     {
-        List<TechnicViewModel>? ReadList(TechnicSearchModel? model);
-        TechnicViewModel? ReadElement(TechnicSearchModel model);
-        bool Create(TechnicBindingModel model);
-        bool Update(TechnicBindingModel model);
-        bool Delete(TechnicBindingModel model);
+        Task<List<TechnicViewModel>?> ReadList(TechnicSearchModel? model);
+        Task<TechnicViewModel?> ReadElement(TechnicSearchModel model);
+        Task<bool> Create(TechnicBindingModel model);
+        Task<bool> Update(TechnicBindingModel model);
+        Task<bool> Delete(TechnicBindingModel model);
     }
 }

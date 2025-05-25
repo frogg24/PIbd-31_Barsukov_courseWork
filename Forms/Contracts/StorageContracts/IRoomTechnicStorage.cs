@@ -11,11 +11,11 @@ namespace Contracts.StorageContracts
 {
     public interface IRoomTechnicStorage
     {
-        List<RoomTechnicViewModel> GetFullList();
-        List<RoomTechnicViewModel> GetFilteredList(RoomTechnicSearchModel model);
-        RoomTechnicViewModel? GetElement(RoomTechnicSearchModel model);
-        RoomTechnicViewModel? Insert(RoomTechnicBindingModel model);
-        RoomTechnicViewModel? Update(RoomTechnicBindingModel model);
-        RoomTechnicViewModel? Delete(RoomTechnicBindingModel model);
+        Task<List<RoomTechnicViewModel>> GetFullList();
+        Task<List<RoomTechnicViewModel>> GetFilteredList(RoomTechnicSearchModel model);
+        Task<RoomTechnicViewModel?> GetElement(RoomTechnicSearchModel model);
+        Task<RoomTechnicViewModel?> Insert(RoomTechnicBindingModel model);
+        Task<RoomTechnicViewModel?> Update(RoomTechnicBindingModel model);
+        Task<RoomTechnicViewModel?> Delete(RoomTechnicBindingModel model);
     }
 }

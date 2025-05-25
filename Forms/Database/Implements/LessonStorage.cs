@@ -3,6 +3,7 @@ using Contracts.SearchModels;
 using Contracts.StorageContracts;
 using Contracts.ViewModels;
 using Database.Models;
+using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -13,12 +14,12 @@ namespace Database.Implements
 {
     public class LessonStorage: ILessonStorage
     {
-        public List<LessonViewModel> GetFullList()
+        public async Task<List<LessonViewModel>> GetFullList()
         {
             using var context = new UniversityDatabase();
-            return context.Lessons.Select(x => x.GetViewModel).ToList();
+            return await context.Lessons.Select(x => x.GetViewModel).ToListAsync();
         }
-        public List<LessonViewModel> GetFilteredList(LessonSearchModel model)
+        public async Task<List<LessonViewModel>> GetFilteredList(LessonSearchModel model)
         {
             using var context = new UniversityDatabase();
             var query = context.Lessons.AsQueryable();
@@ -42,9 +43,9 @@ namespace Database.Implements
             {
                 query = query.Where(x => x.SubjectId == model.SubjectId.Value);
             }
-            return query.Select(x => x.GetViewModel).ToList();
+            return await query.Select(x => x.GetViewModel).ToListAsync();
         }
-        public LessonViewModel? GetElement(LessonSearchModel model)
+        public async Task<LessonViewModel?> GetElement(LessonSearchModel model)
         {
             using var context = new UniversityDatabase();
 
@@ -73,9 +74,10 @@ namespace Database.Implements
                 query = query.Where(x => x.SubjectId == model.SubjectId.Value);
             }
 
-            return query.FirstOrDefault()?.GetViewModel;
+            var les = await query.FirstOrDefaultAsync();
+            return les?.GetViewModel;
         }
-        public LessonViewModel? Insert(LessonBindingModel model)
+        public async Task<LessonViewModel?> Insert(LessonBindingModel model)
         {
             var newLesson = Lesson.Create(model);
             if (newLesson == null)
@@ -83,30 +85,30 @@ namespace Database.Implements
                 return null;
             }
             using var context = new UniversityDatabase();
-            context.Lessons.Add(newLesson);
-            context.SaveChanges();
+            await context.Lessons.AddAsync(newLesson);
+            await context.SaveChangesAsync();
             return newLesson.GetViewModel;
         }
-        public LessonViewModel? Update(LessonBindingModel model)
+        public async Task<LessonViewModel?> Update(LessonBindingModel model)
         {
             using var context = new UniversityDatabase();
-            var Lesson = context.Lessons.FirstOrDefault(x => x.Id == model.Id);
+            var Lesson = await context.Lessons.FirstOrDefaultAsync(x => x.Id == model.Id);
             if (Lesson == null)
             {
                 return null;
             }
             Lesson.Update(model);
-            context.SaveChanges();
+            await context.SaveChangesAsync();
             return Lesson.GetViewModel;
         }
-        public LessonViewModel? Delete(LessonBindingModel model)
+        public async Task<LessonViewModel?> Delete(LessonBindingModel model)
         {
             using var context = new UniversityDatabase();
-            var Lesson = context.Lessons.FirstOrDefault(x => x.Id == model.Id);
+            var Lesson = await context.Lessons.FirstOrDefaultAsync(x => x.Id == model.Id);
             if (Lesson != null)
             {
                 context.Lessons.Remove(Lesson);
-                context.SaveChanges();
+                await context.SaveChangesAsync();
                 return Lesson.GetViewModel;
             }
             return null;

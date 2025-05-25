@@ -11,11 +11,11 @@ namespace Contracts.StorageContracts
 {
     public interface ILessonStorage
     {
-        List<LessonViewModel> GetFullList();
-        List<LessonViewModel> GetFilteredList(LessonSearchModel model);
-        LessonViewModel? GetElement(LessonSearchModel model);
-        LessonViewModel? Insert(LessonBindingModel model);
-        LessonViewModel? Update(LessonBindingModel model);
-        LessonViewModel? Delete(LessonBindingModel model);
+        Task<List<LessonViewModel>> GetFullList();
+        Task<List<LessonViewModel>> GetFilteredList(LessonSearchModel model);
+        Task<LessonViewModel?> GetElement(LessonSearchModel model);
+        Task<LessonViewModel?> Insert(LessonBindingModel model);
+        Task<LessonViewModel?> Update(LessonBindingModel model);
+        Task<LessonViewModel?> Delete(LessonBindingModel model);
     }
 }

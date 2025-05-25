@@ -11,12 +11,12 @@ namespace Contracts.BusinesLogicContracts
 {
     public interface ILessonLogic
     {
-        List<LessonViewModel>? ReadList(LessonSearchModel? model);
-        LessonViewModel? ReadElement(LessonSearchModel model);
+        Task<List<LessonViewModel>?> ReadList(LessonSearchModel? model);
+        Task<LessonViewModel?> ReadElement(LessonSearchModel model);
         //bool ValidateTimeConflict(LessonBindingModel model); // Проверка коллизий расписания
-        bool Create(LessonBindingModel model);
-        bool Update(LessonBindingModel model);
-        bool Delete(LessonBindingModel model);
+        Task<bool> Create(LessonBindingModel model);
+        Task<bool> Update(LessonBindingModel model);
+        Task<bool> Delete(LessonBindingModel model);
     }
 
 }

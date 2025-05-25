@@ -11,10 +11,10 @@ namespace Contracts.BusinesLogicContracts
 {
     public interface IDepartmentLogic
     {
-        List<DepartmentViewModel>? ReadList(DepartmentSearchModel? model);
-        DepartmentViewModel? ReadElement(DepartmentSearchModel model);
-        bool Create(DepartmentBindingModel model);
-        bool Update(DepartmentBindingModel model);
-        bool Delete(DepartmentBindingModel model);
+        Task<List<DepartmentViewModel>?> ReadList(DepartmentSearchModel? model);
+        Task<DepartmentViewModel?> ReadElement(DepartmentSearchModel model);
+        Task<bool> Create(DepartmentBindingModel model);
+        Task<bool> Update(DepartmentBindingModel model);
+        Task<bool> Delete(DepartmentBindingModel model);
     }
 }

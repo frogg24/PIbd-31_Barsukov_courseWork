@@ -11,11 +11,11 @@ namespace Contracts.StorageContracts
 {
     public interface ITechnicStorage
     {
-        List<TechnicViewModel> GetFullList();
-        List<TechnicViewModel> GetFilteredList(TechnicSearchModel model);
-        TechnicViewModel? GetElement(TechnicSearchModel model);
-        TechnicViewModel? Insert(TechnicBindingModel model);
-        TechnicViewModel? Update(TechnicBindingModel model);
-        TechnicViewModel? Delete(TechnicBindingModel model);
+        Task<List<TechnicViewModel>> GetFullList();
+        Task<List<TechnicViewModel>> GetFilteredList(TechnicSearchModel model);
+        Task<TechnicViewModel?> GetElement(TechnicSearchModel model);
+        Task<TechnicViewModel?> Insert(TechnicBindingModel model);
+        Task<TechnicViewModel?> Update(TechnicBindingModel model);
+        Task<TechnicViewModel?> Delete(TechnicBindingModel model);
     }
 }

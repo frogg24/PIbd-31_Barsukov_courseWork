@@ -20,10 +20,10 @@ namespace BusinessLogic
             //_logger = logger;
             _lessonStorage = LessonStorage;
         }
-        public List<LessonViewModel>? ReadList(LessonSearchModel? model)
+        public async Task<List<LessonViewModel>?> ReadList(LessonSearchModel? model)
         {
             //_logger.LogInformation("ReadList. LessonName:{LessonName}. Id:{Id}", model?.LessonName, model?.Id);
-            var list = model == null ? _lessonStorage.GetFullList() : _lessonStorage.GetFilteredList(model);
+            var list = model == null ? await _lessonStorage.GetFullList() : await _lessonStorage.GetFilteredList(model);
             if (list == null)
             {
                 //_logger.LogWarning("ReadList return null list");
@@ -32,14 +32,14 @@ namespace BusinessLogic
             //_logger.LogInformation("ReadList. Count:{Count}", list.Count);
             return list;
         }
-        public LessonViewModel? ReadElement(LessonSearchModel model)
+        public async Task<LessonViewModel?> ReadElement(LessonSearchModel model)
         {
             if (model == null)
             {
                 throw new ArgumentNullException(nameof(model));
             }
             //_logger.LogInformation("ReadElement. LessonName:{LessonName}. Id:{Id}", model.LessonName, model.Id);
-            var element = _lessonStorage.GetElement(model);
+            var element = await _lessonStorage.GetElement(model);
             if (element == null)
             {
                 //_logger.LogWarning("ReadElement element not found");
@@ -48,31 +48,34 @@ namespace BusinessLogic
             //_logger.LogInformation("ReadElement find. Id:{Id}", element.Id);
             return element;
         }
-        public bool Create(LessonBindingModel model)
+        public async Task<bool> Create(LessonBindingModel model)
         {
             CheckModel(model);
-            if (_lessonStorage.Insert(model) == null)
+            var result = await _lessonStorage.Insert(model);
+            if ( result == null)
             {
                 //_logger.LogWarning("Insert operation failed");
                 return false;
             }
             return true;
         }
-        public bool Update(LessonBindingModel model)
+        public async Task<bool> Update(LessonBindingModel model)
         {
             CheckModel(model);
-            if (_lessonStorage.Update(model) == null)
+            var result = await _lessonStorage.Update(model);
+            if ( result == null)
             {
                 //_logger.LogWarning("Update operation failed");
                 return false;
             }
             return true;
         }
-        public bool Delete(LessonBindingModel model)
+        public async Task<bool> Delete(LessonBindingModel model)
         {
             CheckModel(model, false);
+            var result = await _lessonStorage.Delete(model);
             //_logger.LogInformation("Delete. Id:{Id}", model.Id);
-            if (_lessonStorage.Delete(model) == null)
+            if (result == null)
             {
                 //_logger.LogWarning("Delete operation failed");
                 return false;
@@ -102,7 +105,7 @@ namespace BusinessLogic
                 RoomId = model.RoomId,
                 Day = model.Day,
                 Time = model.Time
-            }).FirstOrDefault(x => x.Id != model.Id); // Исключаем текущую запись при обновлении
+            }).Result.FirstOrDefault(x => x.Id != model.Id); // Исключаем текущую запись при обновлении
 
             if (existingLesson != null)
             {

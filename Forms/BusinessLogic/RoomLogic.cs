@@ -20,23 +20,21 @@ namespace BusinessLogic
             //_logger = logger;
             _roomStorage = RoomStorage;
         }
-        public bool CheckAvailability(int roomId)
+        public async Task<bool> CheckAvailability(int roomId)
         {
-            var room = _roomStorage.GetFilteredList(new RoomSearchModel { Id = roomId }).FirstOrDefault();
+            var room = await _roomStorage.GetElement(new RoomSearchModel { Id = roomId });
+
             if (room == null)
             {
-                throw new ArgumentException("Нет такой комнаты");
+                throw new ArgumentException($"Аудитория с ID {roomId} не найдена");
             }
-            if (room.Available)
-            {
-                return true;
-            }
-            return false;
+
+            return room.Available;
         }
-        public List<RoomViewModel>? ReadList(RoomSearchModel? model)
+        public async Task<List<RoomViewModel>?> ReadList(RoomSearchModel? model)
         {
             //_logger.LogInformation("ReadList. RoomName:{RoomName}. Id:{Id}", model?.RoomName, model?.Id);
-            var list = model == null ? _roomStorage.GetFullList() : _roomStorage.GetFilteredList(model);
+            var list = model == null ? await _roomStorage.GetFullList() : await _roomStorage.GetFilteredList(model);
             if (list == null)
             {
                 //_logger.LogWarning("ReadList return null list");
@@ -45,14 +43,14 @@ namespace BusinessLogic
             //_logger.LogInformation("ReadList. Count:{Count}", list.Count);
             return list;
         }
-        public RoomViewModel? ReadElement(RoomSearchModel model)
+        public async Task<RoomViewModel?> ReadElement(RoomSearchModel model)
         {
             if (model == null)
             {
                 throw new ArgumentNullException(nameof(model));
             }
             //_logger.LogInformation("ReadElement. RoomName:{RoomName}. Id:{Id}", model.RoomName, model.Id);
-            var element = _roomStorage.GetElement(model);
+            var element = await _roomStorage.GetElement(model);
             if (element == null)
             {
                 //_logger.LogWarning("ReadElement element not found");
@@ -61,31 +59,34 @@ namespace BusinessLogic
             //_logger.LogInformation("ReadElement find. Id:{Id}", element.Id);
             return element;
         }
-        public bool Create(RoomBindingModel model)
+        public async Task<bool> Create(RoomBindingModel model)
         {
             CheckModel(model);
-            if (_roomStorage.Insert(model) == null)
+            var result = await _roomStorage.Insert(model);
+            if ( result == null)
             {
                 //_logger.LogWarning("Insert operation failed");
                 return false;
             }
             return true;
         }
-        public bool Update(RoomBindingModel model)
+        public async Task<bool> Update(RoomBindingModel model)
         {
             CheckModel(model);
-            if (_roomStorage.Update(model) == null)
+            var result = await _roomStorage.Update(model);
+            if ( result == null)
             {
                 //_logger.LogWarning("Update operation failed");
                 return false;
             }
             return true;
         }
-        public bool Delete(RoomBindingModel model)
+        public async Task<bool> Delete(RoomBindingModel model)
         {
             CheckModel(model, false);
             //_logger.LogInformation("Delete. Id:{Id}", model.Id);
-            if (_roomStorage.Delete(model) == null)
+            var result = await _roomStorage.Delete(model);
+            if (result == null)
             {
                 //_logger.LogWarning("Delete operation failed");
                 return false;

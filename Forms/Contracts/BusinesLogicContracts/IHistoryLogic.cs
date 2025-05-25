@@ -11,11 +11,11 @@ namespace Contracts.BusinesLogicContracts
 {
     public interface IHistoryLogic
     {
-        List<HistoryViewModel>? ReadList(HistorySearchModel? model);
-        HistoryViewModel? ReadElement(HistorySearchModel model);
+        Task<List<HistoryViewModel>?> ReadList(HistorySearchModel? model);
+        Task<HistoryViewModel?> ReadElement(HistorySearchModel model);
         //bool CloseHistoryRecord(int historyId, DateTime endDate); // Закрыть запись истории
-        bool Create(HistoryBindingModel model);
-        bool Update(HistoryBindingModel model);
-        bool Delete(HistoryBindingModel model);
+        Task<bool> Create(HistoryBindingModel model);
+        Task<bool> Update(HistoryBindingModel model);
+        Task<bool> Delete(HistoryBindingModel model);
     }
 }

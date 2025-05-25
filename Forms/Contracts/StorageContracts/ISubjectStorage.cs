@@ -11,11 +11,11 @@ namespace Contracts.StorageContracts
 {
     public interface ISubjectStorage
     {
-        List<SubjectViewModel> GetFullList();
-        List<SubjectViewModel> GetFilteredList(SubjectSearchModel model);
-        SubjectViewModel? GetElement(SubjectSearchModel model);
-        SubjectViewModel? Insert(SubjectBindingModel model);
-        SubjectViewModel? Update(SubjectBindingModel model);
-        SubjectViewModel? Delete(SubjectBindingModel model);
+        Task<List<SubjectViewModel>> GetFullList();
+        Task<List<SubjectViewModel>> GetFilteredList(SubjectSearchModel model);
+        Task<SubjectViewModel?> GetElement(SubjectSearchModel model);
+        Task<SubjectViewModel?> Insert(SubjectBindingModel model);
+        Task<SubjectViewModel?> Update(SubjectBindingModel model);
+        Task<SubjectViewModel?> Delete(SubjectBindingModel model);
     }
 }
