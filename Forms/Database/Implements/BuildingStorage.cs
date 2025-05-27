@@ -21,12 +21,20 @@ namespace Database.Implements
         }
         public async Task<List<BuildingViewModel>> GetFilteredList(BuildingSearchModel model)
         {
-            if (!model.Number.HasValue)
-            {
-                return new();
-            }
             using var context = new UniversityDatabase();
-            return await context.Buildings.Where(x => x.Number.ToString().Contains(model.Number.ToString())).Select(x => x.GetViewModel).ToListAsync();
+            var query = context.Buildings.AsQueryable();
+
+            if (model.Number.HasValue)
+            {
+                query = query.Where(x => x.Number == model.Number.Value);
+            }
+
+            if (model.Id.HasValue)
+            {
+                query = query.Where(x => x.Id == model.Id.Value);
+            }
+
+            return await query.Select(x => x.GetViewModel).ToListAsync();
         }
         public async Task<BuildingViewModel?> GetElement(BuildingSearchModel model)
         {

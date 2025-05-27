@@ -100,7 +100,7 @@ namespace BusinessLogic
             var element = _departmentStorage.GetElement(new DepartmentSearchModel
             {
                 Name = model.Name
-            });
+            }).Result;
             if (element != null && element.Id != model.Id)
             {
                 throw new InvalidOperationException("Кафедра с таким названием уже есть");

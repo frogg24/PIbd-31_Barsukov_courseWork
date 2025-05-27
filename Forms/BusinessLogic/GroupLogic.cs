@@ -102,7 +102,7 @@ namespace BusinessLogic
             {
                 Name = model.Name,
                 DepartmentId = model.DepartmentId
-            });
+            }).Result;
 
             if (existingGroup != null && existingGroup.Id != model.Id)
             {

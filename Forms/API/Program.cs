@@ -1,8 +1,35 @@
+using BusinessLogic;
+using Contracts.BusinesLogicContracts;
+using Contracts.StorageContracts;
+using Database.Implements;
 using Microsoft.OpenApi.Models;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
+builder.Services.AddTransient<IBuildingStorage, BuildingStorage>();
+builder.Services.AddTransient<IDepartmentStorage, DepartmentStorage>();
+builder.Services.AddTransient<IGroupStorage, GroupStorage>();
+builder.Services.AddTransient<IHistoryStorage, HistoryStorage>();
+builder.Services.AddTransient<ILessonStorage, LessonStorage>();
+builder.Services.AddTransient<IRoomStorage, RoomStorage>();
+builder.Services.AddTransient<ISubjectStorage, SubjectStorage>();
+builder.Services.AddTransient<ITechnicStorage, TechnicStorage>();
+
+builder.Services.AddTransient<ILessonGroupStorage, LessonGroupStorage>();
+builder.Services.AddTransient<IRoomTechnicStorage, RoomTechnicStorage>();
+
+builder.Services.AddTransient<IBuildingLogic, BuildingLogic>();
+builder.Services.AddTransient<IDepartmentLogic, DepartmentLogic>();
+builder.Services.AddTransient<IGroupLogic, GroupLogic>();
+builder.Services.AddTransient<IHistoryLogic, HistoryLogic>();
+builder.Services.AddTransient<ILessonLogic, LessonLogic>();
+builder.Services.AddTransient<IRoomLogic, RoomLogic>();
+builder.Services.AddTransient<ISubjectLogic, SubjectLogic>();
+builder.Services.AddTransient<ITechnicLogic, TechnicLogic>();
+
+builder.Services.AddTransient<ILessonGroupLogic, LessonGroupLogic>();
+builder.Services.AddTransient<IRoomTechnicLogic, RoomTechnicLogic>();
 
 builder.Services.AddControllers();
 // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle

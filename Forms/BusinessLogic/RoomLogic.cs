@@ -113,7 +113,7 @@ namespace BusinessLogic
             {
                 Number = model.Number,
                 BuildingId = model.BuildingId
-            });
+            }).Result;
 
             if (existingRoom != null && existingRoom.Id != model.Id)
             {

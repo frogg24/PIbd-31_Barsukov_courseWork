@@ -55,9 +55,8 @@ namespace Database.Implements
 
             if (model.Id.HasValue)
             {
-                return await context.Histories
-                    .FirstOrDefaultAsync(x => x.Id == model.Id.Value)?
-                    .GetViewModel;
+                var result = await context.Histories.FirstOrDefaultAsync(x => x.Id == model.Id.Value);
+                return result?.GetViewModel;
             }
 
             var query = context.Histories.AsQueryable();

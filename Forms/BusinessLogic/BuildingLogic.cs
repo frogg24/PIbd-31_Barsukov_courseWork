@@ -92,7 +92,7 @@ namespace BusinessLogic
             {
                 return;
             }
-            if (model.Number <= 1)
+            if (model.Number < 1)
             {
                 throw new ArgumentException("Номер корпуса должен быть больше 0", nameof(model.Number));
             }
@@ -100,7 +100,8 @@ namespace BusinessLogic
             var element = _buildingStorage.GetElement(new BuildingSearchModel
             {
                 Number = model.Number
-            });
+            }).Result;
+            Console.WriteLine($"Found element: {element?.Id}, Model ID: {model.Id}");
             if (element != null && element.Id != model.Id)
             {
                 throw new InvalidOperationException("Корпус с таким номером уже есть");

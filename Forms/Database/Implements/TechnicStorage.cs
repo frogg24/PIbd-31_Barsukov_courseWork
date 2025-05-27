@@ -49,7 +49,7 @@ namespace Database.Implements
 
             if (!string.IsNullOrEmpty(model.Name))
             {
-                var tec = await context.Technics.FirstOrDefaultAsync(x => x.Name.Equals(model.Name, StringComparison.OrdinalIgnoreCase));
+                var tec = await context.Technics.FirstOrDefaultAsync(x => x.Name.Equals(model.Name));
                 return tec?.GetViewModel;
             }
 

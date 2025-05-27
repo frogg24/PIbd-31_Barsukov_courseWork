@@ -101,9 +101,10 @@ namespace BusinessLogic
             var existingTechnic = _technicStorage.GetElement(new TechnicSearchModel
             {
                 Name = model.Name,
-            });
+            }).Result;
 
-            if (existingTechnic != null && existingTechnic.Id != model.Id)
+            if (existingTechnic != null && existingTechnic.Id != model.Id&&
+                string.Equals(existingTechnic.Name, model.Name, StringComparison.OrdinalIgnoreCase))
             {
                 throw new InvalidOperationException(
                     $"Техника с названием '{model.Name}' уже существует"

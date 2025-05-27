@@ -100,7 +100,7 @@ namespace BusinessLogic
             var existingSubject = _subjectStorage.GetElement(new SubjectSearchModel
             {
                 Title = model.Title
-            });
+            }).Result;
 
             if (existingSubject != null && existingSubject.Id != model.Id)
             {
