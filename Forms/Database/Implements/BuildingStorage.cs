@@ -26,7 +26,7 @@ namespace Database.Implements
 
             if (model.Number.HasValue)
             {
-                query = query.Where(x => x.Number == model.Number.Value);
+                query = query.Where(x => x.Number.ToString().Contains(model.Number.ToString()));
             }
 
             if (model.Id.HasValue)

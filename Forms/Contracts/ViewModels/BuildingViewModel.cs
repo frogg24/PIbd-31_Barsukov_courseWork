@@ -12,7 +12,7 @@ namespace Contracts.ViewModels
     {
         public int Id { get; set; }
 
-        [DisplayName("Номер здания")]
+        [DisplayName("Номер корпуса")]
         public int Number { get; set; }
     }
 }
