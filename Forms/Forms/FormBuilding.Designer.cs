@@ -28,44 +28,58 @@
         /// </summary>
         private void InitializeComponent()
         {
-            numberText = new TextBox();
             buttonSave = new Button();
+            labelNumber = new Label();
+            numberText = new NumericUpDown();
+            ((System.ComponentModel.ISupportInitialize)numberText).BeginInit();
             SuspendLayout();
-            // 
-            // numberText
-            // 
-            numberText.Location = new Point(12, 12);
-            numberText.Name = "numberText";
-            numberText.Size = new Size(144, 27);
-            numberText.TabIndex = 0;
             // 
             // buttonSave
             // 
-            buttonSave.Location = new Point(12, 45);
+            buttonSave.Location = new Point(12, 59);
             buttonSave.Name = "buttonSave";
-            buttonSave.Size = new Size(144, 29);
+            buttonSave.Size = new Size(276, 29);
             buttonSave.TabIndex = 1;
             buttonSave.Text = "Сохранить";
             buttonSave.UseVisualStyleBackColor = true;
             buttonSave.Click += buttonSave_Click;
             // 
+            // labelNumber
+            // 
+            labelNumber.AutoSize = true;
+            labelNumber.Location = new Point(12, 18);
+            labelNumber.Name = "labelNumber";
+            labelNumber.Size = new Size(120, 20);
+            labelNumber.TabIndex = 2;
+            labelNumber.Text = "Номер корпуса:";
+            // 
+            // numberText
+            // 
+            numberText.Location = new Point(138, 16);
+            numberText.Maximum = new decimal(new int[] { 100000000, 0, 0, 0 });
+            numberText.Name = "numberText";
+            numberText.Size = new Size(150, 27);
+            numberText.TabIndex = 3;
+            // 
             // FormBuilding
             // 
             AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(800, 450);
-            Controls.Add(buttonSave);
+            ClientSize = new Size(306, 113);
             Controls.Add(numberText);
+            Controls.Add(labelNumber);
+            Controls.Add(buttonSave);
             Name = "FormBuilding";
             Text = "Form1";
             Load += FormBuilding_Load;
+            ((System.ComponentModel.ISupportInitialize)numberText).EndInit();
             ResumeLayout(false);
             PerformLayout();
         }
 
         #endregion
-
-        private TextBox numberText;
         private Button buttonSave;
+        private Label labelNumber;
+        private NumericUpDown numberText;
     }
 }
