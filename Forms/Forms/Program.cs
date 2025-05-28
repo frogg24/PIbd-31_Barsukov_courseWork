@@ -22,7 +22,7 @@ namespace Forms
             var services = new ServiceCollection();
             ConfigureServices(services);
             _serviceProvider = services.BuildServiceProvider();
-            Application.Run(_serviceProvider.GetRequiredService<FormBuildings>());
+            Application.Run(_serviceProvider.GetRequiredService<FormMain>());
         }
 
         private static void ConfigureServices(ServiceCollection services)
@@ -56,6 +56,17 @@ namespace Forms
 
             services.AddTransient<FormBuildings>();
             services.AddTransient<FormBuilding>();
+
+            services.AddTransient<FormDepartment>();
+            services.AddTransient<FormDepartments>();
+
+            services.AddTransient<FormTechnic>();
+            services.AddTransient<FormTechnics>();
+
+            services.AddTransient<FormSubject>();
+            services.AddTransient<FormSubjects>();
+
+            services.AddTransient<FormMain>();
         }
     }
 }

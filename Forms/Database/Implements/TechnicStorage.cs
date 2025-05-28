@@ -31,7 +31,8 @@ namespace Database.Implements
             }
             if (!string.IsNullOrEmpty(model.Name))
             {
-                query = query.Where(x => x.Name == model.Name);
+                var nameLower = model.Name.ToLower();
+                query = query.Where(x => x.Name.ToLower().Contains(nameLower));
             }
 
             return await query.Select(x => x.GetViewModel).ToListAsync();

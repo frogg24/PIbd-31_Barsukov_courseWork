@@ -21,12 +21,21 @@ namespace Database.Implements
         }
         public async Task<List<DepartmentViewModel>> GetFilteredList(DepartmentSearchModel model)
         {
-            if (string.IsNullOrEmpty(model.Name))
-            {
-                return new();
-            }
             using var context = new UniversityDatabase();
-            return await context.Departments.Where(x => x.Name.Contains(model.Name)).Select(x => x.GetViewModel).ToListAsync();
+
+            var query = context.Departments.AsQueryable();
+
+            if (model.Id.HasValue)
+            {
+                query = query.Where(x => x.Id == model.Id.Value);
+            }
+            if (!string.IsNullOrEmpty(model.Name))
+            {
+                var nameLower = model.Name.ToLower();
+                query = query.Where(x => x.Name.ToLower().Contains(nameLower));
+            }
+
+            return await query.Select(x => x.GetViewModel).ToListAsync();
         }
         public async Task<DepartmentViewModel?> GetElement(DepartmentSearchModel model)
         {

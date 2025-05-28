@@ -31,7 +31,8 @@ namespace Database.Implements
             }
             if (!string.IsNullOrEmpty(model.Title))
             {
-                query = query.Where(x => x.Title == model.Title);
+                var nameLower = model.Title.ToLower();
+                query = query.Where(x => x.Title.ToLower().Contains(nameLower));
             }
 
             return await query.Select(x => x.GetViewModel).ToListAsync();
@@ -49,7 +50,7 @@ namespace Database.Implements
 
             if (!string.IsNullOrEmpty(model.Title))
             {
-                var sub = await context.Subjects.FirstOrDefaultAsync(x => x.Title.Equals(model.Title, StringComparison.OrdinalIgnoreCase));
+                var sub = await context.Subjects.FirstOrDefaultAsync(x => x.Title.Equals(model.Title));
                 return sub?.GetViewModel;
             }
 

@@ -1,0 +1,102 @@
+﻿namespace Forms
+{
+    partial class FormMain
+    {
+        /// <summary>
+        /// Required designer variable.
+        /// </summary>
+        private System.ComponentModel.IContainer components = null;
+
+        /// <summary>
+        /// Clean up any resources being used.
+        /// </summary>
+        /// <param name="disposing">true if managed resources should be disposed; otherwise, false.</param>
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing && (components != null))
+            {
+                components.Dispose();
+            }
+            base.Dispose(disposing);
+        }
+
+        #region Windows Form Designer generated code
+
+        /// <summary>
+        /// Required method for Designer support - do not modify
+        /// the contents of this method with the code editor.
+        /// </summary>
+        private void InitializeComponent()
+        {
+            buttonBuildings = new Button();
+            buttonTechnics = new Button();
+            buttonDepartments = new Button();
+            buttonSubjects = new Button();
+            SuspendLayout();
+            // 
+            // buttonBuildings
+            // 
+            buttonBuildings.Anchor = AnchorStyles.Left | AnchorStyles.Right;
+            buttonBuildings.Location = new Point(12, 12);
+            buttonBuildings.Name = "buttonBuildings";
+            buttonBuildings.Size = new Size(313, 45);
+            buttonBuildings.TabIndex = 0;
+            buttonBuildings.Text = "Работа с корпусами";
+            buttonBuildings.UseVisualStyleBackColor = true;
+            buttonBuildings.Click += buttonBuildings_Click;
+            // 
+            // buttonTechnics
+            // 
+            buttonTechnics.Anchor = AnchorStyles.Left | AnchorStyles.Right;
+            buttonTechnics.Location = new Point(12, 72);
+            buttonTechnics.Name = "buttonTechnics";
+            buttonTechnics.Size = new Size(313, 45);
+            buttonTechnics.TabIndex = 1;
+            buttonTechnics.Text = "Работа с техникой";
+            buttonTechnics.UseVisualStyleBackColor = true;
+            buttonTechnics.Click += buttonTechnics_Click;
+            // 
+            // buttonDepartments
+            // 
+            buttonDepartments.Anchor = AnchorStyles.Left | AnchorStyles.Right;
+            buttonDepartments.Location = new Point(12, 136);
+            buttonDepartments.Name = "buttonDepartments";
+            buttonDepartments.Size = new Size(313, 45);
+            buttonDepartments.TabIndex = 2;
+            buttonDepartments.Text = "Работа с кафедрами";
+            buttonDepartments.UseVisualStyleBackColor = true;
+            buttonDepartments.Click += buttonDepartments_Click;
+            // 
+            // buttonSubjects
+            // 
+            buttonSubjects.Anchor = AnchorStyles.Left | AnchorStyles.Right;
+            buttonSubjects.Location = new Point(12, 203);
+            buttonSubjects.Name = "buttonSubjects";
+            buttonSubjects.Size = new Size(313, 45);
+            buttonSubjects.TabIndex = 3;
+            buttonSubjects.Text = "Работа с дисциплинами";
+            buttonSubjects.UseVisualStyleBackColor = true;
+            buttonSubjects.Click += buttonSubjects_Click;
+            // 
+            // FormMain
+            // 
+            AutoScaleDimensions = new SizeF(8F, 20F);
+            AutoScaleMode = AutoScaleMode.Font;
+            ClientSize = new Size(337, 450);
+            Controls.Add(buttonSubjects);
+            Controls.Add(buttonDepartments);
+            Controls.Add(buttonTechnics);
+            Controls.Add(buttonBuildings);
+            Name = "FormMain";
+            Text = "FormMain";
+            ResumeLayout(false);
+        }
+
+        #endregion
+
+        private Button buttonBuildings;
+        private Button buttonTechnics;
+        private Button buttonDepartments;
+        private Button buttonSubjects;
+    }
+}

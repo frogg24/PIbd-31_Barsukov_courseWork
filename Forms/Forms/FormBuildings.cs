@@ -93,9 +93,7 @@ namespace Forms
                         LoadData();
                         _sortType = 0;
                     }
-
                 }
-
             }
         }
         private async void buttonDelete_Click(object sender, EventArgs e)
