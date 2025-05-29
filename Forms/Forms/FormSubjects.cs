@@ -107,6 +107,7 @@ namespace Forms
 
         private async void buttonDelete_Click(object sender, EventArgs e)
         {
+            //TODO: Каскадное удаление
             if (dataGridViewSubjects.SelectedRows.Count == 1)
             {
                 if (MessageBox.Show("Удалить запись?", "Вопрос", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)

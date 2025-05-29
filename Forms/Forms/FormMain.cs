@@ -52,5 +52,14 @@ namespace Forms
                 form.ShowDialog();
             }
         }
+
+        private void buttonGroups_Click(object sender, EventArgs e)
+        {
+            var service = Program.ServiceProvider?.GetService(typeof(FormGroups));
+            if (service is FormGroups form)
+            {
+                form.ShowDialog();
+            }
+        }
     }
 }

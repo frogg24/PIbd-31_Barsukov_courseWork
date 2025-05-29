@@ -15,7 +15,10 @@ namespace Contracts.ViewModels
         [DisplayName("Название группы")]
         public string Name { get; set; } = string.Empty;
 
-        [DisplayName("ID кафедры")]
         public int DepartmentId { get; set; }
+
+        [DisplayName("Кафедра")]
+        public string DepartmentName { get; set; } = string.Empty;
+
     }
 }

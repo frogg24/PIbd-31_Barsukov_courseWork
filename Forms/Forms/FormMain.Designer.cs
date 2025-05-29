@@ -32,6 +32,7 @@
             buttonTechnics = new Button();
             buttonDepartments = new Button();
             buttonSubjects = new Button();
+            buttonGroups = new Button();
             SuspendLayout();
             // 
             // buttonBuildings
@@ -78,11 +79,23 @@
             buttonSubjects.UseVisualStyleBackColor = true;
             buttonSubjects.Click += buttonSubjects_Click;
             // 
+            // buttonGroups
+            // 
+            buttonGroups.Anchor = AnchorStyles.Left | AnchorStyles.Right;
+            buttonGroups.Location = new Point(12, 278);
+            buttonGroups.Name = "buttonGroups";
+            buttonGroups.Size = new Size(313, 45);
+            buttonGroups.TabIndex = 4;
+            buttonGroups.Text = "Работа с группами";
+            buttonGroups.UseVisualStyleBackColor = true;
+            buttonGroups.Click += buttonGroups_Click;
+            // 
             // FormMain
             // 
             AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(337, 450);
+            Controls.Add(buttonGroups);
             Controls.Add(buttonSubjects);
             Controls.Add(buttonDepartments);
             Controls.Add(buttonTechnics);
@@ -98,5 +111,6 @@
         private Button buttonTechnics;
         private Button buttonDepartments;
         private Button buttonSubjects;
+        private Button buttonGroups;
     }
 }

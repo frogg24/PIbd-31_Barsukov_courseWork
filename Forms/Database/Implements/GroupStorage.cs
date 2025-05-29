@@ -17,36 +17,39 @@ namespace Database.Implements
         public async Task<List<GroupViewModel>> GetFullList()
         {
             using var context = new UniversityDatabase();
-            return await context.Groups.Select(x => x.GetViewModel).ToListAsync();
+            return await context.Groups.Include(d => d.Department).Select(x => x.GetViewModel).ToListAsync();
         }
         public async Task<List<GroupViewModel>> GetFilteredList(GroupSearchModel model)
         {
-            if (string.IsNullOrEmpty(model.Name) && !model.DepartmentId.HasValue)
-            {
-                return new();
-            }
             using var context = new UniversityDatabase();
+            var query = context.Groups.Include(d => d.Department).AsQueryable();
+
+            if (model.Id.HasValue)
+            {
+                query = query.Where(x => x.Id == model.Id.Value);
+            }
             if (model.DepartmentId.HasValue)
             {
-                return await context.Groups.Where(x => x.DepartmentId == model.DepartmentId).Select(x => x.GetViewModel).ToListAsync();
+                query = query.Where(x => x.DepartmentId == model.DepartmentId.Value);
             }
-            else if (!string.IsNullOrEmpty(model.Name))
+            if (!string.IsNullOrWhiteSpace(model.Name))
             {
-                return await context.Groups.Where(x => x.Name.Contains(model.Name)).Select(x => x.GetViewModel).ToListAsync();
+                query = query.Where(x => x.Name.Contains(model.Name));
             }
-            return new();
+            return await query.Select(x => x.GetViewModel).ToListAsync();
+
         }
         public async Task<GroupViewModel?> GetElement(GroupSearchModel model)
         {
             using var context = new UniversityDatabase();
             if (model.Id.HasValue)
             {
-                var group = await context.Groups.FirstOrDefaultAsync(x => (x.Id == model.Id));
+                var group = await context.Groups.Include(d => d.Department).FirstOrDefaultAsync(x => (x.Id == model.Id));
                 return group?.GetViewModel;
             }
             if (!string.IsNullOrEmpty(model.Name))
             {
-                var group = await context.Groups.FirstOrDefaultAsync(x => (x.Name == model.Name));
+                var group = await context.Groups.Include(d => d.Department).FirstOrDefaultAsync(x => (x.Name == model.Name));
                 return group?.GetViewModel;
             }
             return null;
@@ -66,7 +69,7 @@ namespace Database.Implements
         public async Task<GroupViewModel?> Update(GroupBindingModel model)
         {
             using var context = new UniversityDatabase();
-            var group = await context.Groups.FirstOrDefaultAsync(x => x.Id == model.Id);
+            var group = await context.Groups.Include(d => d.Department).FirstOrDefaultAsync(x => x.Id == model.Id);
             if (group == null)
             {
                 return null;
@@ -78,7 +81,7 @@ namespace Database.Implements
         public async Task<GroupViewModel?> Delete(GroupBindingModel model)
         {
             using var context = new UniversityDatabase();
-            var group = await context.Groups.FirstOrDefaultAsync(x => x.Id == model.Id);
+            var group = await context.Groups.Include(d => d.Department).FirstOrDefaultAsync(x => x.Id == model.Id);
             if (group != null)
             {
                 context.Groups.Remove(group);

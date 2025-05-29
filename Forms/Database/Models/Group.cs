@@ -23,6 +23,8 @@ namespace Database.Models
         [ForeignKey("GroupId")]
         public virtual List<LessonGroup> LessonGroups { get; set; } = new();
 
+        public virtual Department Department { get; set; }
+
         public static Group? Create(GroupBindingModel model)
         {
             if (model == null) return null;
@@ -48,6 +50,7 @@ namespace Database.Models
             Id = Id,
             Name = Name,
             DepartmentId = DepartmentId,
+            DepartmentName = Department.Name
         };
     }
 }
