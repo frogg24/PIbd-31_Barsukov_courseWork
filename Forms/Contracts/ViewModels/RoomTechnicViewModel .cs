@@ -20,5 +20,11 @@ namespace Contracts.ViewModels
 
         [DisplayName("Количество")]
         public int Quantity { get; set; }
+
+        [DisplayName("Аудитория")]
+        public int RoomNumber { get; set; }
+
+        [DisplayName("Названия техники")]
+        public string TechnicName { get; set; } = string.Empty;
     }
 }

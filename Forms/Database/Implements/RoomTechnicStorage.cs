@@ -17,39 +17,32 @@ namespace Database.Implements
         public async Task<List<RoomTechnicViewModel>> GetFullList()
         {
             using var context = new UniversityDatabase();
-            return await context.RoomTechnics.Select(x => x.GetViewModel).ToListAsync();
+            return await context.RoomTechnics.Include(d => d.Room).Include(t => t.Technic).Select(x => x.GetViewModel).ToListAsync();
         }
         public async Task<List<RoomTechnicViewModel>> GetFilteredList(RoomTechnicSearchModel model)
         {
             using var context = new UniversityDatabase();
 
-            var query = context.RoomTechnics.AsQueryable();
+            var query = context.RoomTechnics.Include(rt => rt.Room).Include(rt => rt.Technic).AsQueryable();
+
             if (model.Id.HasValue)
             {
                 query = query.Where(x => x.Id == model.Id.Value);
             }
-            else
+
+            if (model.TechnicId.HasValue)
             {
-                // Фильтрация по связке TechnicId + RoomId (если оба заданы)
-                if (model.TechnicId.HasValue && model.RoomId.HasValue)
-                {
-                    query = query.Where(x =>
-                        x.TechnicId == model.TechnicId.Value &&
-                        x.RoomId == model.RoomId.Value);
-                }
-                // Фильтрация только по TechnicId
-                else if (model.TechnicId.HasValue)
-                {
-                    query = query.Where(x => x.TechnicId == model.TechnicId.Value);
-                }
-                // Фильтрация только по RoomId
-                else if (model.RoomId.HasValue)
-                {
-                    query = query.Where(x => x.RoomId == model.RoomId.Value);
-                }
+                query = query.Where(x => x.TechnicId == model.TechnicId.Value);
             }
 
-            return await query.Select(x => x.GetViewModel).ToListAsync();
+            if (model.RoomId.HasValue)
+            {
+                query = query.Where(x => x.RoomId == model.RoomId.Value);
+            }
+
+            var result = await query.Select(rt => rt.GetViewModel).ToListAsync();
+
+            return result;
         }
 
         public async Task<RoomTechnicViewModel?> GetElement(RoomTechnicSearchModel model)
@@ -58,26 +51,26 @@ namespace Database.Implements
 
             if (model.Id.HasValue)
             {
-                var roomtec = await context.RoomTechnics.FirstOrDefaultAsync(x => x.Id == model.Id.Value);
+                var roomtec = await context.RoomTechnics.Include(d => d.Room).Include(t => t.Technic).FirstOrDefaultAsync(x => x.Id == model.Id.Value);
                 return roomtec?.GetViewModel;
             }
 
             
             if (model.TechnicId.HasValue && model.RoomId.HasValue)
             {
-                var roomtec = await context.RoomTechnics.FirstOrDefaultAsync(x => x.TechnicId == model.TechnicId.Value &&  x.RoomId == model.RoomId.Value);
+                var roomtec = await context.RoomTechnics.Include(d => d.Room).Include(t => t.Technic).FirstOrDefaultAsync(x => x.TechnicId == model.TechnicId.Value &&  x.RoomId == model.RoomId.Value);
                 return roomtec?.GetViewModel;
             }
 
             if (model.TechnicId.HasValue)
             {
-                var roomtec = await context.RoomTechnics.FirstOrDefaultAsync(x => x.TechnicId == model.TechnicId.Value);
+                var roomtec = await context.RoomTechnics.Include(d => d.Room).Include(t => t.Technic).FirstOrDefaultAsync(x => x.TechnicId == model.TechnicId.Value);
                 return roomtec?.GetViewModel;
             }
 
             if (model.RoomId.HasValue)
             {
-                var roomtec = await context.RoomTechnics.FirstOrDefaultAsync(x => x.RoomId == model.RoomId.Value);
+                var roomtec = await context.RoomTechnics.Include(d => d.Room).Include(t => t.Technic).FirstOrDefaultAsync(x => x.RoomId == model.RoomId.Value);
                 return roomtec?.GetViewModel;
             }
 
@@ -85,12 +78,12 @@ namespace Database.Implements
         }
         public async Task<RoomTechnicViewModel?> Insert(RoomTechnicBindingModel model)
         {
-            var newRoomTechnic = RoomTechnic.Create(model);
+            using var context = new UniversityDatabase();
+            var newRoomTechnic = RoomTechnic.Create(context, model);
             if (newRoomTechnic == null)
             {
                 return null;
             }
-            using var context = new UniversityDatabase();
             await context.RoomTechnics.AddAsync(newRoomTechnic);
             await context.SaveChangesAsync();
             return newRoomTechnic.GetViewModel;
@@ -98,19 +91,19 @@ namespace Database.Implements
         public async Task<RoomTechnicViewModel?> Update(RoomTechnicBindingModel model)
         {
             using var context = new UniversityDatabase();
-            var RoomTechnic = await context.RoomTechnics.FirstOrDefaultAsync(x => x.Id == model.Id);
+            var RoomTechnic = await context.RoomTechnics.Include(d => d.Room).Include(t => t.Technic).FirstOrDefaultAsync(x => x.Id == model.Id);
             if (RoomTechnic == null)
             {
                 return null;
             }
-            RoomTechnic.Update(model);
+            RoomTechnic.Update(context, model);
             await context.SaveChangesAsync();
             return RoomTechnic.GetViewModel;
         }
         public async Task<RoomTechnicViewModel?> Delete(RoomTechnicBindingModel model)
         {
             using var context = new UniversityDatabase();
-            var RoomTechnic = await context.RoomTechnics.FirstOrDefaultAsync(x => x.Id == model.Id);
+            var RoomTechnic = await context.RoomTechnics.Include(d => d.Room).Include(t => t.Technic).FirstOrDefaultAsync(x => x.Id == model.Id);
             if (RoomTechnic != null)
             {
                 context.RoomTechnics.Remove(RoomTechnic);

@@ -44,18 +44,8 @@ namespace Forms
                         textName.Text = groups[0].Name.ToString();
                     }
 
-                    //int index = deps.FindIndex(d => d.Id == groups[0].DepartmentId);
-                    //if (index != -1)
-                    //{
-                    //    comboBoxDep.SelectedIndex = index;
-                    //}
-                    //var targetDep = deps.FirstOrDefault(d => d.Id == groups[0].DepartmentId);
-
-                    //if (targetDep != null)
-                    //{
-                    //    // Устанавливаем через значение, а не индекс
-                    //    comboBoxDep.SelectedItem = targetDep.Name;
-                    //}
+                    string name = groups[0].DepartmentName.ToString();
+                    comboBoxDep.SelectedItem = name;
                 }
                 catch (Exception ex)
                 {

@@ -17,13 +17,13 @@ namespace Database.Implements
         public async Task<List<RoomViewModel>> GetFullList()
         {
             using var context = new UniversityDatabase();
-            return await context.Rooms.Select(x => x.GetViewModel).ToListAsync();
+            return await context.Rooms.Include(b => b.Building).Select(x => x.GetViewModel).ToListAsync();
         }
         public async Task<List<RoomViewModel>> GetFilteredList(RoomSearchModel model)
         {
             using var context = new UniversityDatabase();
 
-            var query = context.Rooms.AsQueryable();
+            var query = context.Rooms.Include(b => b.Building).AsQueryable();
 
             if (model.Id.HasValue)
             {
@@ -31,7 +31,7 @@ namespace Database.Implements
             }
             if (model.Number.HasValue)
             {
-                query = query.Where(x => x.Number == model.Number.Value);
+                query = query.Where(x => x.Number.ToString().Contains(model.Number.Value.ToString()));
             }
             if (model.Available.HasValue)
             {
@@ -51,11 +51,11 @@ namespace Database.Implements
 
             if (model.Id.HasValue)
             {
-                var r = await context.Rooms.FirstOrDefaultAsync(x => x.Id == model.Id.Value);
+                var r = await context.Rooms.Include(b => b.Building).FirstOrDefaultAsync(x => x.Id == model.Id.Value);
                 return r?.GetViewModel;
             }
 
-            var query = context.Rooms.AsQueryable();
+            var query = context.Rooms.Include(b => b.Building).AsQueryable();
             if (model.Number.HasValue)
             {
                 query = query.Where(x => x.Number == model.Number.Value);
@@ -73,12 +73,13 @@ namespace Database.Implements
         }
         public async Task<RoomViewModel?> Insert(RoomBindingModel model)
         {
-            var newRoom = Room.Create(model);
+            using var context = new UniversityDatabase();
+            var newRoom = Room.Create(context, model);
             if (newRoom == null)
             {
                 return null;
             }
-            using var context = new UniversityDatabase();
+            
             await context.Rooms.AddAsync(newRoom);
             await context.SaveChangesAsync();
             return newRoom.GetViewModel;
@@ -86,19 +87,19 @@ namespace Database.Implements
         public async Task<RoomViewModel?> Update(RoomBindingModel model)
         {
             using var context = new UniversityDatabase();
-            var Room = await context.Rooms.FirstOrDefaultAsync(x => x.Id == model.Id);
+            var Room = await context.Rooms.Include(b => b.Building).FirstOrDefaultAsync(x => x.Id == model.Id);
             if (Room == null)
             {
                 return null;
             }
-            Room.Update(model);
+            Room.Update(context, model);
             await context.SaveChangesAsync();
             return Room.GetViewModel;
         }
         public async Task<RoomViewModel?> Delete(RoomBindingModel model)
         {
             using var context = new UniversityDatabase();
-            var Room = await context.Rooms.FirstOrDefaultAsync(x => x.Id == model.Id);
+            var Room = await context.Rooms.Include(b => b.Building).FirstOrDefaultAsync(x => x.Id == model.Id);
             if (Room != null)
             {
                 context.Rooms.Remove(Room);

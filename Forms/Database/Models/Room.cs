@@ -29,7 +29,9 @@ namespace Database.Models
         [ForeignKey("RoomId")]
         public virtual List<Lesson> Lessons { get; set; } = new();
 
-        public static Room? Create(RoomBindingModel model)
+        public virtual Building Building { get; set; }
+
+        public static Room? Create(UniversityDatabase context ,RoomBindingModel model)
         {
             if (model == null) return null;
 
@@ -39,16 +41,18 @@ namespace Database.Models
                 Number = model.Number,
                 Available = model.Available,
                 BuildingId = model.BuildingId,
+                Building = context.Buildings.FirstOrDefault(b => b.Id == model.BuildingId)
             };
         }
 
-        public void Update(RoomBindingModel model)
+        public void Update(UniversityDatabase context, RoomBindingModel model)
         {
             if (model == null) return;
 
             Number = model.Number;
             Available = model.Available;
             BuildingId = model.BuildingId; //TODO Это нормально обновлять корпус у аудитории??
+            Building = context.Buildings.FirstOrDefault(b => b.Id == model.BuildingId);
         }
 
         public RoomViewModel GetViewModel => new()
@@ -57,6 +61,7 @@ namespace Database.Models
             Number = Number,
             Available = Available,
             BuildingId = BuildingId,
+            BuildingNumber = Building.Number,
         };
     }
 }

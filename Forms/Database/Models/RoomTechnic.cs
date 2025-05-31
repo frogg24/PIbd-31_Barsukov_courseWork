@@ -27,7 +27,7 @@ namespace Database.Models
 
         public virtual Room Room { get; set; }
 
-        public static RoomTechnic? Create(RoomTechnicBindingModel model)
+        public static RoomTechnic? Create(UniversityDatabase context, RoomTechnicBindingModel model)
         {
             if (model == null) return null;
 
@@ -36,11 +36,13 @@ namespace Database.Models
                 Id = model.Id,
                 TechnicId = model.TechnicId,
                 RoomId = model.RoomId,
-                Quantity = model.Quantity
+                Quantity = model.Quantity,
+                Room = context.Rooms.FirstOrDefault(x => x.Id == model.RoomId),
+                Technic = context.Technics.FirstOrDefault(x => x.Id == model.TechnicId),
             };
         }
 
-        public void Update(RoomTechnicBindingModel model)
+        public void Update(UniversityDatabase context, RoomTechnicBindingModel model)
         {
             if (model == null) return;
 
@@ -48,6 +50,8 @@ namespace Database.Models
             TechnicId = model.TechnicId;
             RoomId = model.RoomId;
             Quantity = model.Quantity;
+            Room = context.Rooms.FirstOrDefault(x => x.Id == model.RoomId);
+            Technic = context.Technics.FirstOrDefault(x => x.Id == model.TechnicId);
         }
 
         public RoomTechnicViewModel GetViewModel => new()
@@ -55,7 +59,9 @@ namespace Database.Models
             Id = Id,
             TechnicId = TechnicId,
             RoomId = RoomId,
-            Quantity = Quantity
+            Quantity = Quantity,
+            RoomNumber = Room.Number,
+            TechnicName = Technic.Name
         };
     }
 }

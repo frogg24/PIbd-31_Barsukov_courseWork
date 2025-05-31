@@ -18,7 +18,9 @@ namespace Contracts.ViewModels
         [DisplayName("В эксплуатации")]
         public bool Available { get; set; }
 
-        [DisplayName("ID здания")]
         public int BuildingId { get; set; }
+
+        [DisplayName("Номер корпуса")]
+        public int BuildingNumber { get; set; }
     }
 }

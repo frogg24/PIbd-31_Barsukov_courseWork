@@ -308,11 +308,13 @@ namespace Database.Migrations
 
             modelBuilder.Entity("Database.Models.Room", b =>
                 {
-                    b.HasOne("Database.Models.Building", null)
+                    b.HasOne("Database.Models.Building", "Building")
                         .WithMany("Rooms")
                         .HasForeignKey("BuildingId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.Navigation("Building");
                 });
 
             modelBuilder.Entity("Database.Models.RoomTechnic", b =>

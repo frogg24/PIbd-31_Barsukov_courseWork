@@ -25,7 +25,7 @@ namespace Database.Models
 
         public virtual Department Department { get; set; }
 
-        public static Group? Create(GroupBindingModel model)
+        public static Group? Create(UniversityDatabase context, GroupBindingModel model)
         {
             if (model == null) return null;
 
@@ -34,15 +34,17 @@ namespace Database.Models
                 Id = model.Id,
                 Name = model.Name,
                 DepartmentId = model.DepartmentId, 
+                Department = context.Departments.FirstOrDefault(d => d.Id == model.DepartmentId)
             };
         }
 
-        public void Update(GroupBindingModel model)
+        public void Update(UniversityDatabase context, GroupBindingModel model)
         {
             if (model == null) return;
 
             Name = model.Name;
             DepartmentId = model.DepartmentId;
+            Department = context.Departments.FirstOrDefault(d => d.Id == model.DepartmentId);
         }
 
         public GroupViewModel GetViewModel => new()

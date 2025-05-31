@@ -61,5 +61,14 @@ namespace Forms
                 form.ShowDialog();
             }
         }
+
+        private void buttonRooms_Click(object sender, EventArgs e)
+        {
+            var service = Program.ServiceProvider?.GetService(typeof(FormRooms));
+            if (service is FormRooms form)
+            {
+                form.ShowDialog();
+            }
+        }
     }
 }

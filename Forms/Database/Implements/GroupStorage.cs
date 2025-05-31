@@ -56,12 +56,13 @@ namespace Database.Implements
         }
         public async Task<GroupViewModel?> Insert(GroupBindingModel model)
         {
-            var newGroup = Group.Create(model);
+            using var context = new UniversityDatabase();
+            var newGroup = Group.Create(context, model);
             if (newGroup == null)
             {
                 return null;
             }
-            using var context = new UniversityDatabase();
+            
             await context.Groups.AddAsync(newGroup);
             await context.SaveChangesAsync();
             return newGroup.GetViewModel;
@@ -74,7 +75,7 @@ namespace Database.Implements
             {
                 return null;
             }
-            group.Update(model);
+            group.Update(context, model);
             await context.SaveChangesAsync();
             return group.GetViewModel;
         }

@@ -1,6 +1,8 @@
 ﻿using BusinessLogic;
+using Contracts.BindingModels;
 using Contracts.BusinesLogicContracts;
 using Contracts.ViewModels;
+using Database.Models;
 using DesctopSheduleManager.Utilities;
 using System;
 using System.Collections.Generic;
@@ -17,14 +19,12 @@ namespace Forms
 {
     public partial class FormGroups : Form
     {
-        private IGroupLogic _groupLogic;
         private readonly HttpClient _client;
         private int _sortTypeGroup;
         private int _sortTypeDep;
-        public FormGroups(IGroupLogic groupLogic)
+        public FormGroups()
         {
             InitializeComponent();
-            _groupLogic = groupLogic;
             _client = ApiClient.Instance;
             _sortTypeGroup = 0;
             _sortTypeDep = 0;
@@ -48,6 +48,12 @@ namespace Forms
                     dataGridViewGroups.Columns["name"].AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
                     dataGridViewGroups.Columns["departmentid"].Visible = false;
                     dataGridViewGroups.Columns["departmentname"].AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
+
+                    checkedListBoxDeps.Items.Clear();
+                    foreach (var dep in deps)
+                    {
+                        checkedListBoxDeps.Items.Add(dep.Name);
+                    }
                 }
             }
             catch (Exception ex)
@@ -136,43 +142,31 @@ namespace Forms
             dataGridViewGroups.DataSource = groups;
         }
 
-        private void buttonNoSort_Click(object sender, EventArgs e)
+        private async void buttonFilter_Click(object sender, EventArgs e)
         {
-            var currentList = (List<GroupViewModel>)dataGridViewGroups.DataSource;
-            currentList = currentList.OrderBy(b => b.Id).ToList();
-            dataGridViewGroups.DataSource = currentList;
-        }
+            var deps = await _client.GetFromJsonAsync<List<DepartmentViewModel>>($"api/Department/GetList");
+            var groups = await _client.GetFromJsonAsync<List<GroupViewModel>>("api/Group/GetList");
 
-        private void buttonGroupSort_Click(object sender, EventArgs e)
-        {
-            var currentList = (List<GroupViewModel>)dataGridViewGroups.DataSource;
-            if (_sortTypeGroup%2==0)
-            {
-                currentList = currentList.OrderBy(b => b.Name).ToList();
-                dataGridViewGroups.DataSource = currentList;
-            }
-            else
-            {
-                currentList = currentList.OrderByDescending(b => b.Name).ToList();
-                dataGridViewGroups.DataSource = currentList;
-            }
-            _sortTypeGroup++;
-        }
+            List<string> list = new List<string>();
 
-        private void buttonDepSort_Click(object sender, EventArgs e)
-        {
-            var currentList = (List<GroupViewModel>)dataGridViewGroups.DataSource;
-            if (_sortTypeDep%2==0)
+            foreach (var dep in checkedListBoxDeps.CheckedItems)
             {
-                currentList = currentList.OrderBy(b => b.DepartmentName).ToList();
-                dataGridViewGroups.DataSource = currentList;
+                list.Add(dep.ToString());
             }
-            else
+
+            if (list.Count ==  0)
             {
-                currentList = currentList.OrderByDescending(b => b.DepartmentName).ToList();
-                dataGridViewGroups.DataSource = currentList;
+                foreach (var dep in checkedListBoxDeps.Items)
+                {
+                    list.Add(dep.ToString());
+                }
             }
-            _sortTypeDep++;
+
+            var filteredDeps = deps.Where(d => list.Contains(d.Name)).ToList();
+            var filteredDepIds = filteredDeps.Select(d => d.Id).ToList();
+
+            var filteredGroups = groups?.Where(g => filteredDepIds.Contains(g.DepartmentId)).ToList() ?? new List<GroupViewModel>();
+            dataGridViewGroups.DataSource = filteredGroups;
         }
     }
 }

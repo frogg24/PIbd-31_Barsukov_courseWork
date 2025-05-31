@@ -69,6 +69,11 @@ namespace Forms
             services.AddTransient<FormGroup>();
             services.AddTransient<FormGroups>();
 
+            services.AddTransient<FormRoom>();
+            services.AddTransient<FormRooms>();
+            services.AddTransient<FormRoomTechnics>();
+            services.AddTransient<FormRoomTechnic>();
+
             services.AddTransient<FormMain>();
         }
     }

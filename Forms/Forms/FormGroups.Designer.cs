@@ -34,10 +34,12 @@
             buttonSearch = new Button();
             textBoxSearch = new TextBox();
             dataGridViewGroups = new DataGridView();
-            buttonNoSort = new Button();
-            buttonGroupSort = new Button();
-            buttonDepSort = new Button();
+            checkedListBoxDeps = new CheckedListBox();
+            buttonFilter = new Button();
+            label1 = new Label();
+            groupBox1 = new GroupBox();
             ((System.ComponentModel.ISupportInitialize)dataGridViewGroups).BeginInit();
+            groupBox1.SuspendLayout();
             SuspendLayout();
             // 
             // buttonDelete
@@ -93,63 +95,75 @@
             dataGridViewGroups.AllowUserToDeleteRows = false;
             dataGridViewGroups.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
             dataGridViewGroups.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
-            dataGridViewGroups.Location = new Point(12, 80);
+            dataGridViewGroups.Location = new Point(12, 48);
             dataGridViewGroups.MultiSelect = false;
             dataGridViewGroups.Name = "dataGridViewGroups";
             dataGridViewGroups.RowHeadersVisible = false;
             dataGridViewGroups.RowHeadersWidth = 51;
             dataGridViewGroups.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-            dataGridViewGroups.Size = new Size(776, 435);
+            dataGridViewGroups.Size = new Size(776, 467);
             dataGridViewGroups.TabIndex = 16;
             // 
-            // buttonNoSort
+            // checkedListBoxDeps
             // 
-            buttonNoSort.Location = new Point(12, 45);
-            buttonNoSort.Name = "buttonNoSort";
-            buttonNoSort.Size = new Size(137, 29);
-            buttonNoSort.TabIndex = 22;
-            buttonNoSort.Text = "Без сортировки";
-            buttonNoSort.UseVisualStyleBackColor = true;
-            buttonNoSort.Click += buttonNoSort_Click;
+            checkedListBoxDeps.Anchor = AnchorStyles.Top | AnchorStyles.Bottom;
+            checkedListBoxDeps.FormattingEnabled = true;
+            checkedListBoxDeps.HorizontalScrollbar = true;
+            checkedListBoxDeps.Location = new Point(11, 48);
+            checkedListBoxDeps.Name = "checkedListBoxDeps";
+            checkedListBoxDeps.Size = new Size(279, 422);
+            checkedListBoxDeps.TabIndex = 22;
             // 
-            // buttonGroupSort
+            // buttonFilter
             // 
-            buttonGroupSort.Location = new Point(155, 45);
-            buttonGroupSort.Name = "buttonGroupSort";
-            buttonGroupSort.Size = new Size(207, 29);
-            buttonGroupSort.TabIndex = 23;
-            buttonGroupSort.Text = "Сортировка по названию";
-            buttonGroupSort.UseVisualStyleBackColor = true;
-            buttonGroupSort.Click += buttonGroupSort_Click;
+            buttonFilter.Anchor = AnchorStyles.Bottom;
+            buttonFilter.Location = new Point(11, 486);
+            buttonFilter.Name = "buttonFilter";
+            buttonFilter.Size = new Size(279, 29);
+            buttonFilter.TabIndex = 23;
+            buttonFilter.Text = "Применить";
+            buttonFilter.UseVisualStyleBackColor = true;
+            buttonFilter.Click += buttonFilter_Click;
             // 
-            // buttonDepSort
+            // label1
             // 
-            buttonDepSort.Location = new Point(368, 45);
-            buttonDepSort.Name = "buttonDepSort";
-            buttonDepSort.Size = new Size(187, 29);
-            buttonDepSort.TabIndex = 24;
-            buttonDepSort.Text = "Сортировка по кафедре";
-            buttonDepSort.UseVisualStyleBackColor = true;
-            buttonDepSort.Click += buttonDepSort_Click;
+            label1.AutoSize = true;
+            label1.Location = new Point(11, 19);
+            label1.Name = "label1";
+            label1.Size = new Size(155, 20);
+            label1.TabIndex = 24;
+            label1.Text = "Фильтр по кафедрам";
+            // 
+            // groupBox1
+            // 
+            groupBox1.Controls.Add(buttonFilter);
+            groupBox1.Controls.Add(label1);
+            groupBox1.Controls.Add(checkedListBoxDeps);
+            groupBox1.Dock = DockStyle.Right;
+            groupBox1.Location = new Point(794, 0);
+            groupBox1.Name = "groupBox1";
+            groupBox1.Size = new Size(306, 527);
+            groupBox1.TabIndex = 25;
+            groupBox1.TabStop = false;
             // 
             // FormGroups
             // 
             AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(800, 527);
-            Controls.Add(buttonDepSort);
-            Controls.Add(buttonGroupSort);
-            Controls.Add(buttonNoSort);
+            ClientSize = new Size(1100, 527);
             Controls.Add(buttonDelete);
             Controls.Add(buttonUpdate);
             Controls.Add(buttonAdd);
             Controls.Add(buttonSearch);
             Controls.Add(textBoxSearch);
             Controls.Add(dataGridViewGroups);
+            Controls.Add(groupBox1);
             Name = "FormGroups";
             Text = "FormGroups";
             Load += FormGroups_Load;
             ((System.ComponentModel.ISupportInitialize)dataGridViewGroups).EndInit();
+            groupBox1.ResumeLayout(false);
+            groupBox1.PerformLayout();
             ResumeLayout(false);
             PerformLayout();
         }
@@ -161,8 +175,9 @@
         private Button buttonSearch;
         private TextBox textBoxSearch;
         private DataGridView dataGridViewGroups;
-        private Button buttonNoSort;
-        private Button buttonGroupSort;
-        private Button buttonDepSort;
+        private CheckedListBox checkedListBoxDeps;
+        private Button buttonFilter;
+        private Label label1;
+        private GroupBox groupBox1;
     }
 }

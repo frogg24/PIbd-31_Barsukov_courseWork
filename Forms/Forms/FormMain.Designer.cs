@@ -33,6 +33,7 @@
             buttonDepartments = new Button();
             buttonSubjects = new Button();
             buttonGroups = new Button();
+            buttonRooms = new Button();
             SuspendLayout();
             // 
             // buttonBuildings
@@ -82,7 +83,7 @@
             // buttonGroups
             // 
             buttonGroups.Anchor = AnchorStyles.Left | AnchorStyles.Right;
-            buttonGroups.Location = new Point(12, 278);
+            buttonGroups.Location = new Point(12, 272);
             buttonGroups.Name = "buttonGroups";
             buttonGroups.Size = new Size(313, 45);
             buttonGroups.TabIndex = 4;
@@ -90,11 +91,23 @@
             buttonGroups.UseVisualStyleBackColor = true;
             buttonGroups.Click += buttonGroups_Click;
             // 
+            // buttonRooms
+            // 
+            buttonRooms.Anchor = AnchorStyles.Left | AnchorStyles.Right;
+            buttonRooms.Location = new Point(12, 341);
+            buttonRooms.Name = "buttonRooms";
+            buttonRooms.Size = new Size(313, 45);
+            buttonRooms.TabIndex = 5;
+            buttonRooms.Text = "Работа с аудиториями";
+            buttonRooms.UseVisualStyleBackColor = true;
+            buttonRooms.Click += buttonRooms_Click;
+            // 
             // FormMain
             // 
             AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(337, 450);
+            Controls.Add(buttonRooms);
             Controls.Add(buttonGroups);
             Controls.Add(buttonSubjects);
             Controls.Add(buttonDepartments);
@@ -112,5 +125,6 @@
         private Button buttonDepartments;
         private Button buttonSubjects;
         private Button buttonGroups;
+        private Button buttonRooms;
     }
 }

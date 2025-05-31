@@ -60,6 +60,20 @@ namespace API.Controllers
             }
         }
 
+        [HttpGet]
+        public async Task<IActionResult> GetRoomTechnic([FromQuery] RoomTechnicSearchModel? model)
+        {
+            try
+            {
+                var result = await _roomTechnicLogic.ReadList(model);
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(ex.Message);
+            }
+        }
+
         [HttpPost]
         public async Task<IActionResult> AddRoomTechnic(RoomTechnicBindingModel model)
         {
@@ -79,7 +93,7 @@ namespace API.Controllers
         {
             try
             {
-                var result = await _roomTechnicLogic.Create(model);
+                var result = await _roomTechnicLogic.Update(model);
                 return Ok(result);
             }
             catch (Exception ex)
@@ -88,12 +102,12 @@ namespace API.Controllers
             }
         }
 
-        [HttpDelete("{roomId:int}, {technicId:int}")]
-        public async Task<IActionResult> DeleteRoomTechnics(RoomTechnicBindingModel model)
+        [HttpDelete("{id:int}")]
+        public async Task<IActionResult> DeleteRoomTechnics(int id)
         {
             try
             {
-                var result = await _roomTechnicLogic.Create(model);
+                var result = await _roomTechnicLogic.Delete(new RoomTechnicBindingModel {Id = id });
                 return Ok(result);
             }
             catch (Exception ex)
