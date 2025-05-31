@@ -19,9 +19,11 @@ namespace Forms
         private readonly HttpClient _client;
         private int? _id;
         private int? _roomId;
+        private bool _remove;
         
         public int Id { set { _id = value; } }
         public int roomId { set { _roomId = value; } }
+        public bool remove { set { _remove = value; } }
         public FormRoomTechnic()
         {
             InitializeComponent();
@@ -40,7 +42,6 @@ namespace Forms
 
         private async void buttonSave_Click(object sender, EventArgs e)
         {
-            //комната у меня есть, технику я выбираю,получаю по ним сущность либо нул и либо создаю либо 
             int quantity;
             int tecId;
 
@@ -64,16 +65,33 @@ namespace Forms
                     TechnicId = tecId,
                 };
 
-                if (roomTec.Count == 0)
+                if (roomTec.Count == 0 && !_remove)
                 {
                     model.Quantity = Convert.ToInt32(numericUpDownQ.Value);
                     await _client.PostAsJsonAsync("api/Room/AddRoomTechnic", model);
                 }
-                else
+                else if (roomTec.Count == 0 && _remove)
+                {
+                    MessageBox.Show("Такой техникик в этой аудитории нет!");
+                }
+                else if (!_remove)
                 {
                     model.Quantity = roomTec[0].Quantity + Convert.ToInt32(numericUpDownQ.Value);
-                    model.Id = _id.Value;
+                    model.Id = roomTec[0].Id;
                     await _client.PutAsJsonAsync("api/Room/UpdateRoomTechnics", model);
+                }
+                else
+                {
+                    model.Quantity = roomTec[0].Quantity - Convert.ToInt32(numericUpDownQ.Value);
+                    model.Id = roomTec[0].Id;
+                    if (model.Quantity > 0)
+                    {
+                        await _client.PutAsJsonAsync("api/Room/UpdateRoomTechnics", model);
+                    }
+                    else
+                    {
+                        await _client.DeleteAsync($"api/Room/DeleteRoomTechnics/{roomTec[0].Id}");
+                    }
                 }
             }
             catch (Exception ex)
