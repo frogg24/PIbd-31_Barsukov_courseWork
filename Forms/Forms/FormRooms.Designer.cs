@@ -43,6 +43,7 @@
             buttonNotAv = new Button();
             buttonAv = new Button();
             buttonAddTec = new Button();
+            buttonHistory = new Button();
             ((System.ComponentModel.ISupportInitialize)dataGridViewRooms).BeginInit();
             groupBox1.SuspendLayout();
             SuspendLayout();
@@ -200,11 +201,22 @@
             buttonAddTec.UseVisualStyleBackColor = true;
             buttonAddTec.Click += buttonAddTec_Click;
             // 
+            // buttonHistory
+            // 
+            buttonHistory.Location = new Point(556, 46);
+            buttonHistory.Name = "buttonHistory";
+            buttonHistory.Size = new Size(150, 29);
+            buttonHistory.TabIndex = 35;
+            buttonHistory.Text = "Просмотр истории";
+            buttonHistory.UseVisualStyleBackColor = true;
+            buttonHistory.Click += buttonHistory_Click;
+            // 
             // FormRooms
             // 
             AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(1100, 527);
+            Controls.Add(buttonHistory);
             Controls.Add(buttonAddTec);
             Controls.Add(buttonNotAv);
             Controls.Add(buttonAv);
@@ -241,5 +253,6 @@
         private Button buttonNotAv;
         private Button buttonAv;
         private Button buttonAddTec;
+        private Button buttonHistory;
     }
 }

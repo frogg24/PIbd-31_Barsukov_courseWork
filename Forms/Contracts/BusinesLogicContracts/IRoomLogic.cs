@@ -14,7 +14,7 @@ namespace Contracts.BusinesLogicContracts
         Task<List<RoomViewModel>?> ReadList(RoomSearchModel? model);
         Task<RoomViewModel?> ReadElement(RoomSearchModel model);
         Task<bool> CheckAvailability(int roomId); // Специфическая логика
-        Task<bool> Create(RoomBindingModel model);
+        Task<RoomViewModel> Create(RoomBindingModel model);
         Task<bool> Update(RoomBindingModel model);
         Task<bool> Delete(RoomBindingModel model);
     }

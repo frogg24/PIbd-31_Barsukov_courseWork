@@ -35,7 +35,7 @@ namespace Forms
             {
                 dataGridViewRooms.DataSource = roomTecs;
 
-                labelRoomNumber.Text = $"Аудитория {_buildNumber}-{_roomNumber}";
+                labelRoomNumber.Text = $"Техника в аудитории {_buildNumber}-{_roomNumber}";
 
                 dataGridViewRooms.Columns["technicid"].Visible = false;
                 dataGridViewRooms.Columns["roomid"].Visible = false;
@@ -68,24 +68,6 @@ namespace Forms
         private async void buttonDelete_Click(object sender, EventArgs e)
         {
             //TODO: Каскадное удаление
-            //if (dataGridViewRooms.SelectedRows.Count == 1)
-            //{
-            //    if (MessageBox.Show("Удалить запись?", "Вопрос", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
-            //    {
-            //        int id = Convert.ToInt32(dataGridViewRooms.SelectedRows[0].Cells["Id"].Value);
-
-            //        try
-            //        {
-            //            var technics = await _client.DeleteAsync($"api/Room/DeleteRoomTechnics/{id}");
-            //            LoadData();
-            //        }
-            //        catch (Exception ex)
-            //        {
-            //            MessageBox.Show(ex.Message, "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error);
-            //        }
-            //    }
-            //}
-
             var service = Program.ServiceProvider?.GetService(typeof(FormRoomTechnic));
             if (service is FormRoomTechnic form)
             {

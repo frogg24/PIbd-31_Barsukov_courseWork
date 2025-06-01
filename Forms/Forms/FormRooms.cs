@@ -293,5 +293,23 @@ namespace Forms
                 }
             }
         }
+
+        private void buttonHistory_Click(object sender, EventArgs e)
+        {
+            if (dataGridViewRooms.SelectedRows.Count == 1)
+            {
+                var service = Program.ServiceProvider?.GetService(typeof(FormHistory));
+                if (service is FormHistory form)
+                {
+                    form.roomNumber = Convert.ToInt32(dataGridViewRooms.SelectedRows[0].Cells["Number"].Value);
+                    form.roomId = Convert.ToInt32(dataGridViewRooms.SelectedRows[0].Cells["Id"].Value);
+                    form.buildNumber = Convert.ToInt32(dataGridViewRooms.SelectedRows[0].Cells["BuildingId"].Value);
+                    if (form.ShowDialog() == DialogResult.OK)
+                    {
+                        LoadData();
+                    }
+                }
+            }
+        }
     }
 }

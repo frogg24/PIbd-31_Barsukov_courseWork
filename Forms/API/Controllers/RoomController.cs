@@ -12,10 +12,12 @@ namespace API.Controllers
     public class RoomController : Controller
     {
         private readonly IRoomLogic _roomLogic;
+        private readonly IHistoryLogic _historyLogic;
         private readonly IRoomTechnicLogic _roomTechnicLogic;
-        public RoomController(IRoomLogic roomLogic, IRoomTechnicLogic roomTechnicLogic)
+        public RoomController(IRoomLogic roomLogic, IRoomTechnicLogic roomTechnicLogic, IHistoryLogic historyLogic)
         {
             _roomLogic = roomLogic;
+            _historyLogic = historyLogic;
             _roomTechnicLogic = roomTechnicLogic; 
         }
 
@@ -39,6 +41,15 @@ namespace API.Controllers
             try
             {
                 var result = await _roomLogic.Create(model);
+
+                HistoryBindingModel his = new HistoryBindingModel()
+                {
+                    StartDate = DateTime.Now,
+                    Comment = $"Создание записи о аудитории {model.Number}",
+                    RoomId = result.Id
+                };
+                var result1 = await _historyLogic.Create(his);
+
                 return Ok(result);
             }
             catch (Exception ex)
@@ -52,6 +63,15 @@ namespace API.Controllers
             try
             {
                 var result = await _roomLogic.Update(model);
+
+                HistoryBindingModel his = new HistoryBindingModel()
+                {
+                    StartDate = DateTime.Now,
+                    Comment = $"Изменение записи об аудитории: {model.Number}, {(model.Available ? "введена в эксплуатацию" : "выведена из эксплуатации")}",
+                    RoomId = model.Id
+                };
+                var result1 = await _historyLogic.Create(his);
+
                 return Ok(result);
             }
             catch (Exception ex)

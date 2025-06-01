@@ -59,16 +59,16 @@ namespace BusinessLogic
             //_logger.LogInformation("ReadElement find. Id:{Id}", element.Id);
             return element;
         }
-        public async Task<bool> Create(RoomBindingModel model)
+        public async Task<RoomViewModel> Create(RoomBindingModel model)
         {
             CheckModel(model);
             var result = await _roomStorage.Insert(model);
             if ( result == null)
             {
                 //_logger.LogWarning("Insert operation failed");
-                return false;
+                return null;
             }
-            return true;
+            return result;
         }
         public async Task<bool> Update(RoomBindingModel model)
         {
