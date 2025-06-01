@@ -65,10 +65,21 @@ namespace Forms
                     TechnicId = tecId,
                 };
 
+
+                HistoryBindingModel history = new HistoryBindingModel()
+                {
+                    RoomId = _roomId.Value,
+                    StartDate = DateTime.Now,
+                };
+
+
                 if (roomTec.Count == 0 && !_remove)
                 {
                     model.Quantity = Convert.ToInt32(numericUpDownQ.Value);
                     await _client.PostAsJsonAsync("api/Room/AddRoomTechnic", model);
+
+                    history.Comment = $"Добавлена новая техника: {comboBoxTecs.SelectedItem?.ToString()}; количество: {Convert.ToInt32(numericUpDownQ.Value)}";
+                    await _client.PostAsJsonAsync("api/History/CreateHistory", history);
                 }
                 else if (roomTec.Count == 0 && _remove)
                 {
@@ -79,6 +90,9 @@ namespace Forms
                     model.Quantity = roomTec[0].Quantity + Convert.ToInt32(numericUpDownQ.Value);
                     model.Id = roomTec[0].Id;
                     await _client.PutAsJsonAsync("api/Room/UpdateRoomTechnics", model);
+
+                    history.Comment = $"Добавлена техника: {comboBoxTecs.SelectedItem?.ToString()}; количество: {Convert.ToInt32(numericUpDownQ.Value)}";
+                    await _client.PostAsJsonAsync("api/History/CreateHistory", history);
                 }
                 else
                 {
@@ -87,11 +101,15 @@ namespace Forms
                     if (model.Quantity > 0)
                     {
                         await _client.PutAsJsonAsync("api/Room/UpdateRoomTechnics", model);
+                        history.Comment = $"Убрана техника: {comboBoxTecs.SelectedItem?.ToString()}; количество: {Convert.ToInt32(numericUpDownQ.Value)}";
                     }
                     else
                     {
                         await _client.DeleteAsync($"api/Room/DeleteRoomTechnics/{roomTec[0].Id}");
+                        history.Comment = $"Убрана все техника: {comboBoxTecs.SelectedItem?.ToString()}";
                     }
+
+                    await _client.PostAsJsonAsync("api/History/CreateHistory", history);
                 }
             }
             catch (Exception ex)

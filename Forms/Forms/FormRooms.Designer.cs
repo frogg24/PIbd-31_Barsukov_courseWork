@@ -44,6 +44,7 @@
             buttonAv = new Button();
             buttonAddTec = new Button();
             buttonHistory = new Button();
+            buttonRepair = new Button();
             ((System.ComponentModel.ISupportInitialize)dataGridViewRooms).BeginInit();
             groupBox1.SuspendLayout();
             SuspendLayout();
@@ -101,14 +102,14 @@
             dataGridViewRooms.AllowUserToDeleteRows = false;
             dataGridViewRooms.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
             dataGridViewRooms.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
-            dataGridViewRooms.Location = new Point(12, 81);
+            dataGridViewRooms.Location = new Point(12, 105);
             dataGridViewRooms.MultiSelect = false;
             dataGridViewRooms.Name = "dataGridViewRooms";
             dataGridViewRooms.ReadOnly = true;
             dataGridViewRooms.RowHeadersVisible = false;
             dataGridViewRooms.RowHeadersWidth = 51;
             dataGridViewRooms.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-            dataGridViewRooms.Size = new Size(776, 434);
+            dataGridViewRooms.Size = new Size(776, 410);
             dataGridViewRooms.TabIndex = 25;
             // 
             // groupBox1
@@ -173,9 +174,9 @@
             // 
             // buttonNotAv
             // 
-            buttonNotAv.Location = new Point(197, 46);
+            buttonNotAv.Location = new Point(137, 46);
             buttonNotAv.Name = "buttonNotAv";
-            buttonNotAv.Size = new Size(197, 29);
+            buttonNotAv.Size = new Size(125, 53);
             buttonNotAv.TabIndex = 33;
             buttonNotAv.Text = "Вывести из эксплуатации";
             buttonNotAv.UseVisualStyleBackColor = true;
@@ -185,7 +186,7 @@
             // 
             buttonAv.Location = new Point(12, 46);
             buttonAv.Name = "buttonAv";
-            buttonAv.Size = new Size(179, 29);
+            buttonAv.Size = new Size(119, 53);
             buttonAv.TabIndex = 32;
             buttonAv.Text = "Ввести в эксплуатацию";
             buttonAv.UseVisualStyleBackColor = true;
@@ -193,7 +194,7 @@
             // 
             // buttonAddTec
             // 
-            buttonAddTec.Location = new Point(400, 46);
+            buttonAddTec.Location = new Point(482, 46);
             buttonAddTec.Name = "buttonAddTec";
             buttonAddTec.Size = new Size(150, 29);
             buttonAddTec.TabIndex = 34;
@@ -203,7 +204,7 @@
             // 
             // buttonHistory
             // 
-            buttonHistory.Location = new Point(556, 46);
+            buttonHistory.Location = new Point(638, 46);
             buttonHistory.Name = "buttonHistory";
             buttonHistory.Size = new Size(150, 29);
             buttonHistory.TabIndex = 35;
@@ -211,11 +212,22 @@
             buttonHistory.UseVisualStyleBackColor = true;
             buttonHistory.Click += buttonHistory_Click;
             // 
+            // buttonRepair
+            // 
+            buttonRepair.Location = new Point(268, 46);
+            buttonRepair.Name = "buttonRepair";
+            buttonRepair.Size = new Size(125, 53);
+            buttonRepair.TabIndex = 36;
+            buttonRepair.Text = "Ремонт";
+            buttonRepair.UseVisualStyleBackColor = true;
+            buttonRepair.Click += buttonRepair_Click;
+            // 
             // FormRooms
             // 
             AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(1100, 527);
+            Controls.Add(buttonRepair);
             Controls.Add(buttonHistory);
             Controls.Add(buttonAddTec);
             Controls.Add(buttonNotAv);
@@ -254,5 +266,6 @@
         private Button buttonAv;
         private Button buttonAddTec;
         private Button buttonHistory;
+        private Button buttonRepair;
     }
 }

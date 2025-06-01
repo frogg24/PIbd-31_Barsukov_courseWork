@@ -75,6 +75,7 @@ namespace Forms
             services.AddTransient<FormRoomTechnic>();
 
             services.AddTransient<FormHistory>();
+            services.AddTransient<FormRepair>();
 
             services.AddTransient<FormMain>();
         }

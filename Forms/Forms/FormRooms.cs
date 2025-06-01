@@ -75,9 +75,9 @@ namespace Forms
             try
             {
                 var rooms = await _client.GetFromJsonAsync<List<RoomViewModel>>("api/Room/GetList");
-                var builds = await _client.GetFromJsonAsync<List<BuildingViewModel>>("api/Building/GetList");
+                var histories = await _client.GetFromJsonAsync<List<HistoryViewModel>>("api/History/GetList");
 
-                if (rooms != null && builds != null)
+                if (rooms != null)
                 {
                     dataGridViewRooms.DataSource = rooms;
 
@@ -86,7 +86,6 @@ namespace Forms
 
                     dataGridViewRooms.Columns["available"].AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
                     dataGridViewRooms.Columns["available"].ReadOnly = true;
-
 
                     dataGridViewRooms.Columns["buildingid"].Visible = false;
 
@@ -98,9 +97,13 @@ namespace Forms
                     checkedListBoxBuilds.Items.Clear();
                     checkedListBoxAva.Items.Add("Выведено из эксплуатации");
                     checkedListBoxAva.Items.Add("В эксплуатации");
-                    foreach (var build in builds)
+
+                    foreach (var room in rooms)
                     {
-                        checkedListBoxBuilds.Items.Add(build.Number);
+                        if (!checkedListBoxBuilds.Items.Contains(room.BuildingNumber))
+                        {
+                            checkedListBoxBuilds.Items.Add(room.BuildingNumber);
+                        }
                     }
                 }
             }
@@ -247,6 +250,13 @@ namespace Forms
             int Id = Convert.ToInt32(dataGridViewRooms.SelectedRows[0].Cells["Id"].Value);
             int num = Convert.ToInt32(dataGridViewRooms.SelectedRows[0].Cells["Number"].Value);
             int bId = Convert.ToInt32(dataGridViewRooms.SelectedRows[0].Cells["BuildingId"].Value);
+
+            if (dataGridViewRooms.SelectedRows[0].Cells["availableString"].FormattedValue.ToString() == "В эксплуатации")
+            {
+                MessageBox.Show("Аудитория уже в эксплуатации", "", MessageBoxButtons.OK);
+                return;
+            }
+
             RoomBindingModel newRoom = new RoomBindingModel()
             {
                 Id = Id,
@@ -254,6 +264,20 @@ namespace Forms
                 Available = true,
                 BuildingId = bId
             };
+
+            //новая история "Ремоннт завершился досрочно"
+            //var hist = await _client.GetFromJsonAsync<List<HistoryViewModel>>($"api/History/GetList?roomId={Id}");
+
+            //if (hist[hist.Count - 2].EndDate.HasValue)
+            //{
+            //    HistoryBindingModel newHis = new HistoryBindingModel()
+            //    {
+            //        RoomId = Id,
+            //        Comment = $"Ремонт в аудитории {num} завершился досрочно",
+            //        StartDate = DateTime.Now
+            //    };
+            //    await _client.PostAsJsonAsync("api/History/CreateHistory", newHis);
+            //}
 
             await _client.PutAsJsonAsync("api/Room/UpdateRoom", newRoom);
             LoadData();
@@ -264,6 +288,14 @@ namespace Forms
             int Id = Convert.ToInt32(dataGridViewRooms.SelectedRows[0].Cells["Id"].Value);
             int num = Convert.ToInt32(dataGridViewRooms.SelectedRows[0].Cells["Number"].Value);
             int bId = Convert.ToInt32(dataGridViewRooms.SelectedRows[0].Cells["BuildingId"].Value);
+
+            if (dataGridViewRooms.SelectedRows[0].Cells["availableString"].FormattedValue.ToString() == "Выведено из эксплуатации")
+            {
+                MessageBox.Show("Аудитория уже выведена из эксплуатации", "", MessageBoxButtons.OK);
+                return;
+            }
+
+
             RoomBindingModel newRoom = new RoomBindingModel()
             {
                 Id = Id,
@@ -308,6 +340,42 @@ namespace Forms
                     {
                         LoadData();
                     }
+                }
+            }
+        }
+
+        private async void buttonRepair_Click(object sender, EventArgs e)
+        {
+            int Id = Convert.ToInt32(dataGridViewRooms.SelectedRows[0].Cells["Id"].Value);
+            int num = Convert.ToInt32(dataGridViewRooms.SelectedRows[0].Cells["Number"].Value);
+            int bId = Convert.ToInt32(dataGridViewRooms.SelectedRows[0].Cells["BuildingId"].Value);
+
+            var hist = await _client.GetFromJsonAsync<List<HistoryViewModel>>($"api/History/GetList?roomId={Id}");
+            if (hist.Count != 0)
+            {
+                if (hist[hist.Count - 1].EndDate.HasValue)
+                {
+                    MessageBox.Show("Аудитория уже в ремонте", "", MessageBoxButtons.OK);
+                    return;
+                }
+            }
+
+            RoomBindingModel newRoom = new RoomBindingModel()
+            {
+                Id = Id,
+                Number = num,
+                Available = false,
+                BuildingId = bId
+            };
+
+            var service = Program.ServiceProvider?.GetService(typeof(FormRepair));
+            if (service is FormRepair form)
+            {
+                form.roomId = Convert.ToInt32(dataGridViewRooms.SelectedRows[0].Cells["Id"].Value);
+                if (form.ShowDialog() == DialogResult.OK)
+                {
+                    await _client.PutAsJsonAsync("api/Room/UpdateRoom", newRoom);
+                    LoadData();
                 }
             }
         }
