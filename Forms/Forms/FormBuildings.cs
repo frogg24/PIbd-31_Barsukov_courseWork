@@ -9,13 +9,11 @@ namespace Forms
 {
     public partial class FormBuildings : Form
     {
-        private IBuildingLogic _buildingLogic;
         private readonly HttpClient _client;
         private int _sortType;
-        public FormBuildings(IBuildingLogic buildingLogic)
+        public FormBuildings()
         {
             InitializeComponent();
-            _buildingLogic = buildingLogic;
             _client = ApiClient.Instance;
             _sortType = 0;
         }

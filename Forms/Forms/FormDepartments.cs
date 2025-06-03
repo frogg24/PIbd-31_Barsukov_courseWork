@@ -17,13 +17,11 @@ namespace Forms
 {
     public partial class FormDepartments : Form
     {
-        private IDepartmentLogic _departmentLogic;
         private readonly HttpClient _client;
         private int _sortType;
-        public FormDepartments(IDepartmentLogic departmentLogic)
+        public FormDepartments()
         {
             InitializeComponent();
-            _departmentLogic = departmentLogic;
             _client = ApiClient.Instance;
             _sortType = 0;
         }

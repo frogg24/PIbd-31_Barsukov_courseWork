@@ -21,12 +21,10 @@ namespace Forms
 {
     public partial class FormRooms : Form
     {
-        private IRoomLogic _roomLogic;
         private readonly HttpClient _client;
-        public FormRooms(IRoomLogic roomLogic)
+        public FormRooms()
         {
             InitializeComponent();
-            _roomLogic = roomLogic;
             _client = ApiClient.Instance;
         }
 
@@ -381,6 +379,7 @@ namespace Forms
             if (service is FormRepair form)
             {
                 form.roomId = Convert.ToInt32(dataGridViewRooms.SelectedRows[0].Cells["Id"].Value);
+                form.roomNumber = Convert.ToInt32(dataGridViewRooms.SelectedRows[0].Cells["Number"].Value);
                 if (form.ShowDialog() == DialogResult.OK)
                 {
                     await _client.PutAsJsonAsync("api/Room/UpdateRoom", newRoom);
@@ -422,15 +421,15 @@ namespace Forms
                 rep.signs.Add(new SignatureDto(positions[i], names[i]));
             }
 
-            var response = await _client.PostAsJsonAsync("api/Report/CreateDoc", rep);
+            var response = await _client.PostAsJsonAsync("api/Report/CreateDocAV", rep);
 
             if (response.IsSuccessStatusCode)
             {
                 var bytes = await response.Content.ReadAsByteArrayAsync();
-                // Дальше обработка полученного файла (например, сохранение)
+                
                 SaveFileDialog saveDialog = new SaveFileDialog();
-                saveDialog.Filter = "PDF Files|*.pdf";  // Изменено на PDF
-                saveDialog.DefaultExt = ".pdf";          // Установлено расширение по умолчанию
+                saveDialog.Filter = "PDF Files|*.pdf";
+                saveDialog.DefaultExt = ".pdf";
                 saveDialog.AddExtension = true;
                 if (saveDialog.ShowDialog() == DialogResult.OK)
                 {
@@ -444,6 +443,24 @@ namespace Forms
             {
                 var error = await response.Content.ReadAsStringAsync();
                 MessageBox.Show($"Ошибка: {error}");
+            }
+        }
+
+        private void buttonCard_Click(object sender, EventArgs e)
+        {
+            if (dataGridViewRooms.SelectedRows.Count == 1)
+            {
+                var service = Program.ServiceProvider?.GetService(typeof(FormCard));
+                if (service is FormCard form)
+                {
+                    form.roomNumber = Convert.ToInt32(dataGridViewRooms.SelectedRows[0].Cells["Number"].Value);
+                    form.roomId = Convert.ToInt32(dataGridViewRooms.SelectedRows[0].Cells["Id"].Value);
+                    form.buildNumber = Convert.ToInt32(dataGridViewRooms.SelectedRows[0].Cells["BuildingId"].Value);
+                    if (form.ShowDialog() == DialogResult.OK)
+                    {
+                        LoadData();
+                    }
+                }
             }
         }
     }

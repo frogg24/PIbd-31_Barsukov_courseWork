@@ -33,17 +33,17 @@ namespace Forms
             var roomTecs = await _client.GetFromJsonAsync<List<RoomTechnicViewModel>>($"api/Room/GetRoomTechnic?roomid={_roomId}");
             if (roomTecs != null)
             {
-                dataGridViewRooms.DataSource = roomTecs;
+                dataGridView.DataSource = roomTecs;
 
                 labelRoomNumber.Text = $"Техника в аудитории {_buildNumber}-{_roomNumber}";
 
-                dataGridViewRooms.Columns["technicid"].Visible = false;
-                dataGridViewRooms.Columns["roomid"].Visible = false;
-                dataGridViewRooms.Columns["quantity"].AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
-                dataGridViewRooms.Columns["technicname"].AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
-                dataGridViewRooms.Columns["roomnumber"].Visible = false;
+                dataGridView.Columns["technicid"].Visible = false;
+                dataGridView.Columns["roomid"].Visible = false;
+                dataGridView.Columns["quantity"].AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
+                dataGridView.Columns["technicname"].AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
+                dataGridView.Columns["roomnumber"].Visible = false;
 
-                dataGridViewRooms.ClearSelection();
+                dataGridView.ClearSelection();
             }
         }
         private void FormRoomTechnics_Load(object sender, EventArgs e)

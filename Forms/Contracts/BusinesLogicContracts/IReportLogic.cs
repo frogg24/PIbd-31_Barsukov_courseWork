@@ -11,5 +11,6 @@ namespace Contracts.BusinesLogicContracts
     public interface IReportLogic
     {
         Task<byte[]> CreateDoc(RoomReport model);
+        Task<byte[]> CreateRoomCard(RoomCard card);
     }
 }

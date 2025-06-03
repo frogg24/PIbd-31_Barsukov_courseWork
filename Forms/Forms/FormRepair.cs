@@ -17,7 +17,9 @@ namespace Forms
     {
         private readonly HttpClient _client;
         int _roomId;
+        int _roomNumber;
         public int roomId { set { _roomId = value; } }
+        public int roomNumber { set { _roomNumber = value; } }
         public DateTime d { get; set; }
         public FormRepair()
         {
@@ -33,7 +35,7 @@ namespace Forms
                 RoomId = _roomId,
                 StartDate = monthCalendarStart.SelectionStart,
                 EndDate = monthCalendarEnd.SelectionStart,
-                Comment = $"Ремонт в аудитории {_roomId}"
+                Comment = $"Ремонт в аудитории {_roomNumber}"
             };
             await _client.PostAsJsonAsync("api/History/CreateHistory", his);
 

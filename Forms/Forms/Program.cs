@@ -34,29 +34,6 @@ namespace Forms
             //    option.SetMinimumLevel(LogLevel.Information);
             //    option.AddNLog("nlog.config");
             //});
-            services.AddTransient<IBuildingStorage, BuildingStorage>();
-            services.AddTransient<IGroupStorage, GroupStorage>();
-            services.AddTransient<IDepartmentStorage, DepartmentStorage>();
-            services.AddTransient<IHistoryStorage, HistoryStorage>();
-            services.AddTransient<ILessonStorage, LessonStorage>();
-            services.AddTransient<ILessonGroupStorage, LessonGroupStorage>();
-            services.AddTransient<IRoomStorage, RoomStorage>();
-            services.AddTransient<IRoomTechnicStorage, RoomTechnicStorage>();
-            services.AddTransient<ISubjectStorage, SubjectStorage>();
-            services.AddTransient<ITechnicStorage, TechnicStorage>();
-
-            services.AddTransient<IBuildingLogic, BuildingLogic>();
-            services.AddTransient<IGroupLogic, GroupLogic>();
-            services.AddTransient<IDepartmentLogic, DepartmentLogic>();
-            services.AddTransient<IHistoryLogic, HistoryLogic>();
-            services.AddTransient<ILessonLogic, LessonLogic>();
-            services.AddTransient<ILessonGroupLogic, LessonGroupLogic>();
-            services.AddTransient<IRoomLogic, RoomLogic>();
-            services.AddTransient<IRoomTechnicLogic, RoomTechnicLogic>();
-            services.AddTransient<ISubjectLogic, SubjectLogic>();
-            services.AddTransient<ITechnicLogic, TechnicLogic>();
-
-            services.AddTransient<IReportLogic, ReportLogic>();
 
             services.AddTransient<FormBuildings>();
             services.AddTransient<FormBuilding>();
@@ -81,6 +58,7 @@ namespace Forms
             services.AddTransient<FormHistory>();
             services.AddTransient<FormRepair>();
             services.AddTransient<FormSigns>();
+            services.AddTransient<FormCard>();
 
             services.AddTransient<FormMain>();
         }

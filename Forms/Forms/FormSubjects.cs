@@ -17,13 +17,11 @@ namespace Forms
 {
     public partial class FormSubjects : Form
     {
-        private ISubjectLogic _subjectLogic;
         private readonly HttpClient _client;
         private int _sortType;
-        public FormSubjects(ISubjectLogic subjectLogic)
+        public FormSubjects()
         {
             InitializeComponent();
-            _subjectLogic = subjectLogic;
             _client = ApiClient.Instance;
             _sortType = 0;
         }

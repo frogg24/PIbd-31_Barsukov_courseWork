@@ -30,9 +30,9 @@
         {
             buttonDelete = new Button();
             buttonAdd = new Button();
-            dataGridViewRooms = new DataGridView();
+            dataGridView = new DataGridView();
             labelRoomNumber = new Label();
-            ((System.ComponentModel.ISupportInitialize)dataGridViewRooms).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)dataGridView).BeginInit();
             SuspendLayout();
             // 
             // buttonDelete
@@ -55,22 +55,22 @@
             buttonAdd.UseVisualStyleBackColor = true;
             buttonAdd.Click += buttonAdd_Click;
             // 
-            // dataGridViewRooms
+            // dataGridView
             // 
-            dataGridViewRooms.AllowUserToAddRows = false;
-            dataGridViewRooms.AllowUserToDeleteRows = false;
-            dataGridViewRooms.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
-            dataGridViewRooms.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
-            dataGridViewRooms.Enabled = false;
-            dataGridViewRooms.Location = new Point(12, 45);
-            dataGridViewRooms.MultiSelect = false;
-            dataGridViewRooms.Name = "dataGridViewRooms";
-            dataGridViewRooms.ReadOnly = true;
-            dataGridViewRooms.RowHeadersVisible = false;
-            dataGridViewRooms.RowHeadersWidth = 51;
-            dataGridViewRooms.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-            dataGridViewRooms.Size = new Size(776, 470);
-            dataGridViewRooms.TabIndex = 31;
+            dataGridView.AllowUserToAddRows = false;
+            dataGridView.AllowUserToDeleteRows = false;
+            dataGridView.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
+            dataGridView.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
+            dataGridView.Enabled = false;
+            dataGridView.Location = new Point(12, 45);
+            dataGridView.MultiSelect = false;
+            dataGridView.Name = "dataGridView";
+            dataGridView.ReadOnly = true;
+            dataGridView.RowHeadersVisible = false;
+            dataGridView.RowHeadersWidth = 51;
+            dataGridView.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
+            dataGridView.Size = new Size(776, 470);
+            dataGridView.TabIndex = 31;
             // 
             // labelRoomNumber
             // 
@@ -90,11 +90,11 @@
             Controls.Add(labelRoomNumber);
             Controls.Add(buttonDelete);
             Controls.Add(buttonAdd);
-            Controls.Add(dataGridViewRooms);
+            Controls.Add(dataGridView);
             Name = "FormRoomTechnics";
             Text = "FormRoomTechnics";
             Load += FormRoomTechnics_Load;
-            ((System.ComponentModel.ISupportInitialize)dataGridViewRooms).EndInit();
+            ((System.ComponentModel.ISupportInitialize)dataGridView).EndInit();
             ResumeLayout(false);
             PerformLayout();
         }
@@ -103,7 +103,7 @@
 
         private Button buttonDelete;
         private Button buttonAdd;
-        private DataGridView dataGridViewRooms;
+        private DataGridView dataGridView;
         private Label labelRoomNumber;
     }
 }

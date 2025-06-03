@@ -16,14 +16,12 @@ namespace Forms
 {
     public partial class FormTechnics : Form
     {
-        private ITechnicLogic _technicLogic;
         private readonly HttpClient _client;
         private int _sortType;
 
-        public FormTechnics(ITechnicLogic technicLogic)
+        public FormTechnics()
         {
             InitializeComponent();
-            _technicLogic = technicLogic;
             _client = ApiClient.Instance;
             _sortType = 0;
         }
