@@ -1,12 +1,14 @@
 ﻿using BusinessLogic;
 using Contracts.BindingModels;
 using Contracts.BusinesLogicContracts;
+using Contracts.Other;
 using Contracts.ViewModels;
 using DesctopSheduleManager.Utilities;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Data;
+using System.Diagnostics;
 using System.Drawing;
 using System.Linq;
 using System.Net.Http.Json;
@@ -143,7 +145,6 @@ namespace Forms
 
         private async void buttonDelete_Click(object sender, EventArgs e)
         {
-            //TODO: Каскадное удаление
             if (dataGridViewRooms.SelectedRows.Count == 1)
             {
                 if (MessageBox.Show("Удалить запись?", "Вопрос", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
@@ -265,21 +266,10 @@ namespace Forms
                 BuildingId = bId
             };
 
-            //новая история "Ремоннт завершился досрочно"
-            //var hist = await _client.GetFromJsonAsync<List<HistoryViewModel>>($"api/History/GetList?roomId={Id}");
-
-            //if (hist[hist.Count - 2].EndDate.HasValue)
-            //{
-            //    HistoryBindingModel newHis = new HistoryBindingModel()
-            //    {
-            //        RoomId = Id,
-            //        Comment = $"Ремонт в аудитории {num} завершился досрочно",
-            //        StartDate = DateTime.Now
-            //    };
-            //    await _client.PostAsJsonAsync("api/History/CreateHistory", newHis);
-            //}
-
             await _client.PutAsJsonAsync("api/Room/UpdateRoom", newRoom);
+
+            CreateDoc(Id, num, bId, 1);
+
             LoadData();
         }
 
@@ -305,6 +295,9 @@ namespace Forms
             };
 
             await _client.PutAsJsonAsync("api/Room/UpdateRoom", newRoom);
+
+            CreateDoc(Id, num, bId, 2);
+
             LoadData();
         }
 
@@ -350,10 +343,25 @@ namespace Forms
             int num = Convert.ToInt32(dataGridViewRooms.SelectedRows[0].Cells["Number"].Value);
             int bId = Convert.ToInt32(dataGridViewRooms.SelectedRows[0].Cells["BuildingId"].Value);
 
-            var hist = await _client.GetFromJsonAsync<List<HistoryViewModel>>($"api/History/GetList?roomId={Id}");
-            if (hist.Count != 0)
+            if (dataGridViewRooms.SelectedRows[0].Cells["availableString"].FormattedValue.ToString() == "Выведено из эксплуатации")
             {
-                if (hist[hist.Count - 1].EndDate.HasValue)
+                var hist = await _client.GetFromJsonAsync<List<HistoryViewModel>>($"api/History/GetList?roomId={Id}");
+                hist.Reverse();
+                bool canRepair = true;
+                foreach (var h in hist)
+                {
+                    if (h.Comment.Contains("введена в эксплуатацию"))
+                    {
+                        canRepair = true;
+                        break;
+                    }
+                    if (h.EndDate.HasValue)
+                    {
+                        canRepair = false;
+                        break;
+                    }
+                }
+                if (!canRepair)
                 {
                     MessageBox.Show("Аудитория уже в ремонте", "", MessageBoxButtons.OK);
                     return;
@@ -369,14 +377,73 @@ namespace Forms
             };
 
             var service = Program.ServiceProvider?.GetService(typeof(FormRepair));
+            DateTime? data = null;
             if (service is FormRepair form)
             {
                 form.roomId = Convert.ToInt32(dataGridViewRooms.SelectedRows[0].Cells["Id"].Value);
                 if (form.ShowDialog() == DialogResult.OK)
                 {
                     await _client.PutAsJsonAsync("api/Room/UpdateRoom", newRoom);
+                    data = form.d;
                     LoadData();
                 }
+            }
+
+            CreateDoc(Id, num, bId, 3, data);
+        }
+
+        private async void CreateDoc(int Id, int num, int bId, int type, DateTime? dateEnd = null)
+        {
+            List<string> positions = new();
+            List<string> names = new();
+
+            var service = Program.ServiceProvider?.GetService(typeof(FormSigns));
+            if (service is FormSigns form)
+            {
+                if (form.ShowDialog() == DialogResult.OK)
+                {
+                    positions = form.Positions;
+                    names = form.Names;
+                }
+            }
+
+            RoomReport rep = new RoomReport()
+            {
+                RoomId = Id,
+                RoomNumber = num,
+                BuildingNumber = bId,
+                date = DateTime.Now,
+                Type = type,
+                dateEnd = dateEnd,
+            };
+
+            for (int i = 0; i < positions.Count; i++)
+            {
+                rep.signs.Add(new SignatureDto(positions[i], names[i]));
+            }
+
+            var response = await _client.PostAsJsonAsync("api/Report/CreateDoc", rep);
+
+            if (response.IsSuccessStatusCode)
+            {
+                var bytes = await response.Content.ReadAsByteArrayAsync();
+                // Дальше обработка полученного файла (например, сохранение)
+                SaveFileDialog saveDialog = new SaveFileDialog();
+                saveDialog.Filter = "PDF Files|*.pdf";  // Изменено на PDF
+                saveDialog.DefaultExt = ".pdf";          // Установлено расширение по умолчанию
+                saveDialog.AddExtension = true;
+                if (saveDialog.ShowDialog() == DialogResult.OK)
+                {
+                    string filePath = saveDialog.FileName;
+                    File.WriteAllBytes(saveDialog.FileName, bytes);
+                    MessageBox.Show("Файл успешно сохранен!");
+                    Process.Start(new ProcessStartInfo(filePath) { UseShellExecute = true });
+                }
+            }
+            else
+            {
+                var error = await response.Content.ReadAsStringAsync();
+                MessageBox.Show($"Ошибка: {error}");
             }
         }
     }

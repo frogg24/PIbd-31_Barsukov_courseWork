@@ -39,7 +39,6 @@
             dataGridViewHistory.AllowUserToDeleteRows = false;
             dataGridViewHistory.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
             dataGridViewHistory.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
-            dataGridViewHistory.Enabled = false;
             dataGridViewHistory.Location = new Point(12, 45);
             dataGridViewHistory.MultiSelect = false;
             dataGridViewHistory.Name = "dataGridViewHistory";

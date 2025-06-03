@@ -3,6 +3,7 @@ using Contracts.BusinesLogicContracts;
 using Contracts.StorageContracts;
 using Database.Implements;
 using Microsoft.OpenApi.Models;
+using PdfSharp.Fonts;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -27,12 +28,15 @@ builder.Services.AddTransient<ILessonLogic, LessonLogic>();
 builder.Services.AddTransient<IRoomLogic, RoomLogic>();
 builder.Services.AddTransient<ISubjectLogic, SubjectLogic>();
 builder.Services.AddTransient<ITechnicLogic, TechnicLogic>();
+builder.Services.AddTransient<IReportLogic, ReportLogic>();
 
 builder.Services.AddTransient<ILessonGroupLogic, LessonGroupLogic>();
 builder.Services.AddTransient<IRoomTechnicLogic, RoomTechnicLogic>();
 
 builder.Services.AddControllers();
 // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
+GlobalFontSettings.UseWindowsFontsUnderWindows = true;
+
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(c =>
 {

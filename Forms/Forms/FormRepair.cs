@@ -18,6 +18,7 @@ namespace Forms
         private readonly HttpClient _client;
         int _roomId;
         public int roomId { set { _roomId = value; } }
+        public DateTime d { get; set; }
         public FormRepair()
         {
             InitializeComponent();
@@ -26,6 +27,7 @@ namespace Forms
 
         private async void buttonRepair_Click(object sender, EventArgs e)
         {
+            d = monthCalendarEnd.SelectionStart;
             HistoryBindingModel his = new HistoryBindingModel()
             {
                 RoomId = _roomId,

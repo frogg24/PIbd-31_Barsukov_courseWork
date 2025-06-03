@@ -3,6 +3,7 @@ using Contracts.BusinesLogicContracts;
 using Contracts.StorageContracts;
 using Database.Implements;
 using Microsoft.Extensions.DependencyInjection;
+using PdfSharp.Fonts;
 
 namespace Forms
 {
@@ -23,6 +24,7 @@ namespace Forms
             ConfigureServices(services);
             _serviceProvider = services.BuildServiceProvider();
             Application.Run(_serviceProvider.GetRequiredService<FormMain>());
+            GlobalFontSettings.UseWindowsFontsUnderWindows = true;
         }
 
         private static void ConfigureServices(ServiceCollection services)
@@ -54,6 +56,8 @@ namespace Forms
             services.AddTransient<ISubjectLogic, SubjectLogic>();
             services.AddTransient<ITechnicLogic, TechnicLogic>();
 
+            services.AddTransient<IReportLogic, ReportLogic>();
+
             services.AddTransient<FormBuildings>();
             services.AddTransient<FormBuilding>();
 
@@ -76,6 +80,7 @@ namespace Forms
 
             services.AddTransient<FormHistory>();
             services.AddTransient<FormRepair>();
+            services.AddTransient<FormSigns>();
 
             services.AddTransient<FormMain>();
         }
