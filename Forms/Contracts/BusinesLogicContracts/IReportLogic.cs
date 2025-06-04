@@ -12,5 +12,6 @@ namespace Contracts.BusinesLogicContracts
     {
         Task<byte[]> CreateDoc(RoomReport model);
         Task<byte[]> CreateRoomCard(RoomCard card);
+        Task<byte[]> CreateAnalisis();
     }
 }

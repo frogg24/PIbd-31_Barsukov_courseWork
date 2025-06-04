@@ -1,9 +1,9 @@
-﻿
-using Contracts.BindingModels;
+﻿using Contracts.BindingModels;
 using Contracts.ViewModels;
 using Database.Models;
 using DesctopSheduleManager.Utilities;
 using Microsoft.EntityFrameworkCore.Diagnostics;
+using System.Diagnostics;
 using System.Net.Http.Json;
 
 namespace Forms
@@ -11,6 +11,8 @@ namespace Forms
     public partial class FormTimeTable : Form
     {
         private readonly HttpClient _client;
+        private GroupBindingModel _selectedGroup;
+
         public FormTimeTable()
         {
             InitializeComponent();
@@ -21,6 +23,7 @@ namespace Forms
         {
             LoadData();
         }
+
         private async void LoadData()
         {
             var groups = await _client.GetFromJsonAsync<List<GroupBindingModel>>($"api/Group/GetList");
@@ -49,7 +52,6 @@ namespace Forms
             {
                 row.Height = (dataGridView1.ClientRectangle.Height - dataGridView1.ColumnHeadersHeight) / dataGridView1.Rows.Count;
             }
-
         }
 
         private void dataGridView1_CellDoubleClick(object sender, DataGridViewCellEventArgs e)
@@ -71,11 +73,11 @@ namespace Forms
                 {
                     form.day = day;
                     form.time = time;
-                    form.groupId = ((GroupBindingModel)comboBoxGroup.SelectedItem).Id;
+                    form.groupId = _selectedGroup.Id; // Используем сохраненную группу
 
                     if (form.ShowDialog() == DialogResult.OK)
                     {
-                        Reload();
+                        LoadGroupSchedule(_selectedGroup); // Обновляем расписание для текущей группы
                     }
                 }
             }
@@ -83,27 +85,17 @@ namespace Forms
 
         private async void comboBoxGroup_SelectedIndexChanged(object sender, EventArgs e)
         {
-            int groupId = ((GroupBindingModel)comboBoxGroup.SelectedItem).Id;
-            var lessons = await _client.GetFromJsonAsync<List<LessonGroupViewModel>>($"api/Lesson/GetListLG?groupid={groupId}");
-            var lessonIds = lessons.Select(lg => lg.LessonId).Distinct().ToList();
-            var allLessons = await _client.GetFromJsonAsync<List<LessonViewModel>>("api/Lesson/GetList");
-            var filteredLessons = allLessons.Where(lesson => lessonIds.Contains(lesson.Id)).ToList();
-
-
-            Reload();
-
-            foreach (var l in filteredLessons)
+            if (comboBoxGroup.SelectedItem is GroupBindingModel selectedGroup)
             {
-                //MessageBox.Show($"пара: {l.Time}; день: {l.Day}; аудитория: {l.RoomNumber}; предмет: {l.SubjectTitle}");
-                int dayNumber = (int)l.Day - 1;
-
-                dataGridView1.Rows[l.Time - 1].Cells[dayNumber].Style.WrapMode = DataGridViewTriState.True;
-                dataGridView1.Rows[l.Time -1].Cells[dayNumber].Value = $"{l.SubjectTitle}\n{l.RoomNumber}";
+                _selectedGroup = selectedGroup; // Сохраняем выбранную группу
+                await LoadGroupSchedule(selectedGroup);
             }
         }
 
-        private void Reload()
+        private async Task LoadGroupSchedule(GroupBindingModel group)
         {
+            if (group == null) return;
+
             foreach (DataGridViewRow row in dataGridView1.Rows)
             {
                 foreach (DataGridViewCell cell in row.Cells)
@@ -111,13 +103,25 @@ namespace Forms
                     cell.Value = null;
                 }
             }
+
+            var lessons = await _client.GetFromJsonAsync<List<LessonGroupViewModel>>($"api/Lesson/GetListLG?groupid={group.Id}");
+            var lessonIds = lessons.Select(lg => lg.LessonId).Distinct().ToList();
+            var allLessons = await _client.GetFromJsonAsync<List<LessonViewModel>>("api/Lesson/GetList");
+            var filteredLessons = allLessons.Where(lesson => lessonIds.Contains(lesson.Id)).ToList();
+
+            foreach (var l in filteredLessons)
+            {
+                int dayNumber = (int)l.Day - 1;
+                dataGridView1.Rows[l.Time - 1].Cells[dayNumber].Style.WrapMode = DataGridViewTriState.True;
+                dataGridView1.Rows[l.Time - 1].Cells[dayNumber].Value = $"{l.SubjectTitle}\n{l.RoomNumber}";
+            }
         }
 
         private async void dataGridView1_CellMouseDown(object sender, DataGridViewCellMouseEventArgs e)
         {
             if (e.Button != MouseButtons.Right)
             {
-               return;
+                return;
             }
             if (comboBoxGroup.SelectedIndex == -1)
             {
@@ -129,7 +133,7 @@ namespace Forms
                 return;
             }
 
-            if (MessageBox.Show("Удалить выбранную  пару?", "", MessageBoxButtons.YesNo) == DialogResult.Yes)
+            if (MessageBox.Show("Удалить выбранную пару?", "", MessageBoxButtons.YesNo) == DialogResult.Yes)
             {
                 if (e.RowIndex >= 0 && e.ColumnIndex >= 0)
                 {
@@ -138,19 +142,41 @@ namespace Forms
                     DayOfWeek day = (DayOfWeek)(e.ColumnIndex + 1);
                     int time = e.RowIndex + 1;
 
-                    int gid = ((GroupBindingModel)comboBoxGroup.SelectedItem).Id;
-
-
-
-                    var lesson = await _client.GetFromJsonAsync<List<LessonViewModel>>($"api/Lesson/GetList?day={day}&time={time}&groupid={gid}");
+                    var lesson = await _client.GetFromJsonAsync<List<LessonViewModel>>($"api/Lesson/GetList?day={day}&time={time}&groupid={_selectedGroup.Id}");
 
                     if (lesson != null && lesson.Count == 1)
                     {
-                        MessageBox.Show(lesson[0].Id.ToString());
                         await _client.DeleteAsync($"api/Lesson/DeleteLesson/{lesson[0].Id}");
-                        Reload();
+                        await LoadGroupSchedule(_selectedGroup); // Обновляем расписание для текущей группы
                     }
                 }
+            }
+        }
+
+        private async void buttonANAL_Click(object sender, EventArgs e)
+        {
+            var response = await _client.GetAsync("api/Report/CreateAnal");
+
+            if (response.IsSuccessStatusCode)
+            {
+                var bytes = await response.Content.ReadAsByteArrayAsync();
+
+                SaveFileDialog saveDialog = new SaveFileDialog();
+                saveDialog.Filter = "PDF Files|*.pdf";
+                saveDialog.DefaultExt = ".pdf";
+                saveDialog.AddExtension = true;
+                if (saveDialog.ShowDialog() == DialogResult.OK)
+                {
+                    string filePath = saveDialog.FileName;
+                    File.WriteAllBytes(saveDialog.FileName, bytes);
+                    MessageBox.Show("Файл успешно сохранен!");
+                    Process.Start(new ProcessStartInfo(filePath) { UseShellExecute = true });
+                }
+            }
+            else
+            {
+                var error = await response.Content.ReadAsStringAsync();
+                MessageBox.Show($"Ошибка: {error}");
             }
         }
     }

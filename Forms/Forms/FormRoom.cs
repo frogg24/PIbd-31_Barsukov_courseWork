@@ -30,9 +30,9 @@ namespace Forms
             int name;
             int buildId;
 
-            if (string.IsNullOrWhiteSpace(textName.Text) && comboBoxBuildings.SelectedIndex == -1)
+            if (string.IsNullOrWhiteSpace(textName.Text) || comboBoxBuildings.SelectedIndex == -1)
             {
-                MessageBox.Show("Заполните все поля");
+                MessageBox.Show("Заполните все поля корректно");
                 return;
             }
             try

@@ -45,5 +45,20 @@ namespace API.Controllers
                 return BadRequest(ex.Message);
             }
         }
+
+        [HttpGet]
+        public async Task<IActionResult> CreateAnal()
+        {
+            try
+            {
+                var bytes = await _reportLogic.CreateAnalisis();
+
+                return File(bytes, "application/pdf", $"Report_{DateTime.Now:yyyyMMdd_HHmmss}.pdf");
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(ex.Message);
+            }
+        }
     }
 }

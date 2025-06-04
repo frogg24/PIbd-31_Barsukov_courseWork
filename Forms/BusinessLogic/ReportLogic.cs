@@ -21,11 +21,13 @@ namespace BusinessLogic
     {
         private readonly IRoomStorage _roomStorage;
         private readonly IBuildingStorage _buildingStorage;
+        private readonly ILessonStorage _lessonStorage;
 
-        public ReportLogic(IRoomStorage RoomStorage, IBuildingStorage buildingStorage)
+        public ReportLogic(IRoomStorage RoomStorage, IBuildingStorage buildingStorage, ILessonStorage lessonStorage)
         {
             _roomStorage = RoomStorage;
             _buildingStorage = buildingStorage;
+            _lessonStorage = lessonStorage;
         }
 
         public async Task<byte[]> CreateDoc(RoomReport? model)
@@ -345,6 +347,54 @@ namespace BusinessLogic
                         yPosition += rowHeight;
                     }
                 }
+            }
+
+            // Сохраняем в MemoryStream
+            using var stream = new MemoryStream();
+            document.Save(stream, false);
+            return stream.ToArray();
+        }
+
+        public async Task<byte[]> CreateAnalisis()
+        {
+            var rooms = await _roomStorage.GetFullList();
+
+            // Создаем новый документ
+            using var document = new PdfDocument();
+            var page = document.AddPage();
+            page.Size = PdfSharp.PageSize.A5;
+            var gfx = XGraphics.FromPdfPage(page);
+            var font = new XFont("Arial", 12, XFontStyleEx.Regular);
+            var brush = XBrushes.Black;
+
+            List<string> res = new();
+
+            foreach (var r in rooms)
+            {
+                var lessons = await _lessonStorage.GetFilteredList(new LessonSearchModel() { RoomId = r.Id });
+                int count = lessons.Count;
+
+                float result = ((float)count)/48f*100f;
+
+                res.Add($"{r.BuildingNumber}-{r.Number}: {result}%");
+            }
+
+            var yPosition = 50; // Начальная позиция по Y (от верхнего края)
+            const int lineHeight = 20; // Высота строки
+            const int xPosition = 50; // Отступ слева
+
+            // Добавляем заголовок
+            gfx.DrawString("Анализ загруженности аудиторий",
+                          new XFont("Arial", 16, XFontStyleEx.Bold),
+                          brush,
+                          new XPoint(xPosition, yPosition));
+            yPosition += lineHeight * 2; // Пропуск строки после заголовка
+
+            // Добавляем каждую строку из res
+            foreach (var line in res)
+            {
+                gfx.DrawString(line, font, brush, new XPoint(xPosition, yPosition));
+                yPosition += lineHeight;
             }
 
             // Сохраняем в MemoryStream

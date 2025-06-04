@@ -107,16 +107,6 @@ namespace Forms
 
         private async void buttonPrint_Click(object sender, EventArgs e)
         {
-            //var service = Program.ServiceProvider?.GetService(typeof(FormSigns));
-            //if (service is FormSigns form)
-            //{
-            //    if (form.ShowDialog() == DialogResult.OK)
-            //    {
-            //        positions = form.Positions;
-            //        names = form.Names;
-            //    }
-            //}
-
             RoomCard rep = new RoomCard()
             {
                 RoomId = _roomId,
@@ -132,11 +122,6 @@ namespace Forms
             {
                 rep.Histories = _histories;
             }
-
-            //for (int i = 0; i < positions.Count; i++)
-            //{
-            //    rep.signs.Add(new SignatureDto(positions[i], names[i]));
-            //}
 
             var response = await _client.PostAsJsonAsync("api/Report/CreateRoomCard", rep);
 

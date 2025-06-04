@@ -38,6 +38,7 @@
             Thursday = new DataGridViewTextBoxColumn();
             Friday = new DataGridViewTextBoxColumn();
             Saturday = new DataGridViewTextBoxColumn();
+            buttonANAL = new Button();
             panel1.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)dataGridView1).BeginInit();
             SuspendLayout();
@@ -84,6 +85,7 @@
             dataGridView1.Name = "dataGridView1";
             dataGridView1.ReadOnly = true;
             dataGridView1.RowHeadersWidth = 75;
+            dataGridView1.ScrollBars = ScrollBars.None;
             dataGridView1.SelectionMode = DataGridViewSelectionMode.CellSelect;
             dataGridView1.Size = new Size(1267, 579);
             dataGridView1.TabIndex = 1;
@@ -132,11 +134,22 @@
             Saturday.Name = "Saturday";
             Saturday.ReadOnly = true;
             // 
+            // buttonANAL
+            // 
+            buttonANAL.Location = new Point(271, 12);
+            buttonANAL.Name = "buttonANAL";
+            buttonANAL.Size = new Size(329, 29);
+            buttonANAL.TabIndex = 4;
+            buttonANAL.Text = "Анализ загруженности аудиторного фонда";
+            buttonANAL.UseVisualStyleBackColor = true;
+            buttonANAL.Click += buttonANAL_Click;
+            // 
             // FormTimeTable
             // 
             AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(1291, 637);
+            Controls.Add(buttonANAL);
             Controls.Add(panel1);
             Controls.Add(label1);
             Controls.Add(comboBoxGroup);
@@ -161,5 +174,6 @@
         private DataGridViewTextBoxColumn Thursday;
         private DataGridViewTextBoxColumn Friday;
         private DataGridViewTextBoxColumn Saturday;
+        private Button buttonANAL;
     }
 }
