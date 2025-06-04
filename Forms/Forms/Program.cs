@@ -60,6 +60,9 @@ namespace Forms
             services.AddTransient<FormSigns>();
             services.AddTransient<FormCard>();
 
+            services.AddTransient<FormTimeTable>();
+            services.AddTransient<FormLesson>();
+
             services.AddTransient<FormMain>();
         }
     }

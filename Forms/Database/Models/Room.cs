@@ -41,6 +41,7 @@ namespace Database.Models
                 Number = model.Number,
                 Available = model.Available,
                 BuildingId = model.BuildingId,
+
                 Building = context.Buildings.FirstOrDefault(b => b.Id == model.BuildingId)
             };
         }

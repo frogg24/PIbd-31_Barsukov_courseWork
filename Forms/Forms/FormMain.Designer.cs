@@ -34,12 +34,13 @@
             buttonSubjects = new Button();
             buttonGroups = new Button();
             buttonRooms = new Button();
+            buttonTimeTable = new Button();
             SuspendLayout();
             // 
             // buttonBuildings
             // 
             buttonBuildings.Anchor = AnchorStyles.Left | AnchorStyles.Right;
-            buttonBuildings.Location = new Point(12, 12);
+            buttonBuildings.Location = new Point(12, 37);
             buttonBuildings.Name = "buttonBuildings";
             buttonBuildings.Size = new Size(313, 45);
             buttonBuildings.TabIndex = 0;
@@ -50,7 +51,7 @@
             // buttonTechnics
             // 
             buttonTechnics.Anchor = AnchorStyles.Left | AnchorStyles.Right;
-            buttonTechnics.Location = new Point(12, 72);
+            buttonTechnics.Location = new Point(12, 97);
             buttonTechnics.Name = "buttonTechnics";
             buttonTechnics.Size = new Size(313, 45);
             buttonTechnics.TabIndex = 1;
@@ -61,7 +62,7 @@
             // buttonDepartments
             // 
             buttonDepartments.Anchor = AnchorStyles.Left | AnchorStyles.Right;
-            buttonDepartments.Location = new Point(12, 136);
+            buttonDepartments.Location = new Point(12, 161);
             buttonDepartments.Name = "buttonDepartments";
             buttonDepartments.Size = new Size(313, 45);
             buttonDepartments.TabIndex = 2;
@@ -72,7 +73,7 @@
             // buttonSubjects
             // 
             buttonSubjects.Anchor = AnchorStyles.Left | AnchorStyles.Right;
-            buttonSubjects.Location = new Point(12, 203);
+            buttonSubjects.Location = new Point(12, 228);
             buttonSubjects.Name = "buttonSubjects";
             buttonSubjects.Size = new Size(313, 45);
             buttonSubjects.TabIndex = 3;
@@ -83,7 +84,7 @@
             // buttonGroups
             // 
             buttonGroups.Anchor = AnchorStyles.Left | AnchorStyles.Right;
-            buttonGroups.Location = new Point(12, 272);
+            buttonGroups.Location = new Point(12, 297);
             buttonGroups.Name = "buttonGroups";
             buttonGroups.Size = new Size(313, 45);
             buttonGroups.TabIndex = 4;
@@ -94,7 +95,7 @@
             // buttonRooms
             // 
             buttonRooms.Anchor = AnchorStyles.Left | AnchorStyles.Right;
-            buttonRooms.Location = new Point(12, 341);
+            buttonRooms.Location = new Point(12, 366);
             buttonRooms.Name = "buttonRooms";
             buttonRooms.Size = new Size(313, 45);
             buttonRooms.TabIndex = 5;
@@ -102,11 +103,23 @@
             buttonRooms.UseVisualStyleBackColor = true;
             buttonRooms.Click += buttonRooms_Click;
             // 
+            // buttonTimeTable
+            // 
+            buttonTimeTable.Anchor = AnchorStyles.Left | AnchorStyles.Right;
+            buttonTimeTable.Location = new Point(12, 435);
+            buttonTimeTable.Name = "buttonTimeTable";
+            buttonTimeTable.Size = new Size(313, 45);
+            buttonTimeTable.TabIndex = 6;
+            buttonTimeTable.Text = "Формирование расписания";
+            buttonTimeTable.UseVisualStyleBackColor = true;
+            buttonTimeTable.Click += buttonTimeTable_Click;
+            // 
             // FormMain
             // 
             AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(337, 450);
+            ClientSize = new Size(337, 501);
+            Controls.Add(buttonTimeTable);
             Controls.Add(buttonRooms);
             Controls.Add(buttonGroups);
             Controls.Add(buttonSubjects);
@@ -126,5 +139,6 @@
         private Button buttonSubjects;
         private Button buttonGroups;
         private Button buttonRooms;
+        private Button buttonTimeTable;
     }
 }

@@ -48,16 +48,15 @@ namespace BusinessLogic
             //_logger.LogInformation("ReadElement find. Id:{Id}", element.Id);
             return element;
         }
-        public async Task<bool> Create(LessonBindingModel model)
+        public async Task<LessonViewModel?> Create(LessonBindingModel model)
         {
             CheckModel(model);
             var result = await _lessonStorage.Insert(model);
             if ( result == null)
             {
                 //_logger.LogWarning("Insert operation failed");
-                return false;
             }
-            return true;
+            return result;
         }
         public async Task<bool> Update(LessonBindingModel model)
         {

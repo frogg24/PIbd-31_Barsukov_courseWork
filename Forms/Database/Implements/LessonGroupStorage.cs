@@ -17,13 +17,13 @@ namespace Database.Implements
         public async Task<List<LessonGroupViewModel>> GetFullList()
         {
             using var context = new UniversityDatabase();
-            return await context.LessonGroups.Select(x => x.GetViewModel).ToListAsync();
+            return await context.LessonGroups.Include(d => d.Lesson).Include(t => t.Group).Select(x => x.GetViewModel).ToListAsync();
         }
         public async Task<List<LessonGroupViewModel>> GetFilteredList(LessonGroupSearchModel model)
         {
             using var context = new UniversityDatabase();
 
-            var query = context.LessonGroups.AsQueryable();
+            var query = context.LessonGroups.Include(d => d.Lesson).Include(t => t.Group).AsQueryable();
             if (model.Id.HasValue)
             {
                 query = query.Where(x => x.Id == model.Id.Value);
@@ -49,14 +49,14 @@ namespace Database.Implements
             // Поиск по Id (высший приоритет)
             if (model.Id.HasValue)
             {
-                var lesgr = await context.LessonGroups.FirstOrDefaultAsync(x => x.Id == model.Id.Value);
+                var lesgr = await context.LessonGroups.Include(d => d.Lesson).Include(t => t.Group).FirstOrDefaultAsync(x => x.Id == model.Id.Value);
                 return lesgr?.GetViewModel;
             }
 
             // Поиск по связке LessonId + GroupId (если оба указаны)
             if (model.LessonId.HasValue && model.GroupId.HasValue)
             {
-                var lesgr = await context.LessonGroups.FirstOrDefaultAsync(x =>
+                var lesgr = await context.LessonGroups.Include(d => d.Lesson).Include(t => t.Group).FirstOrDefaultAsync(x =>
                         x.LessonId == model.LessonId.Value &&
                         x.GroupId == model.GroupId.Value);
                 return lesgr?.GetViewModel;
@@ -65,14 +65,14 @@ namespace Database.Implements
             // Поиск только по LessonId
             if (model.LessonId.HasValue)
             {
-                var lesgr = await context.LessonGroups.FirstOrDefaultAsync(x => x.LessonId == model.LessonId.Value);
+                var lesgr = await context.LessonGroups.Include(d => d.Lesson).Include(t => t.Group).FirstOrDefaultAsync(x => x.LessonId == model.LessonId.Value);
                 return lesgr?.GetViewModel;
             }
 
             // Поиск только по GroupId
             if (model.GroupId.HasValue)
             {
-                var lesgr = await context.LessonGroups.FirstOrDefaultAsync(x => x.GroupId == model.GroupId.Value);
+                var lesgr = await context.LessonGroups.Include(d => d.Lesson).Include(t => t.Group).FirstOrDefaultAsync(x => x.GroupId == model.GroupId.Value);
                 return lesgr?.GetViewModel;
             }
 
@@ -80,12 +80,14 @@ namespace Database.Implements
         }
         public async Task<LessonGroupViewModel?> Insert(LessonGroupBindingModel model)
         {
-            var newLesGroup = LessonGroup.Create(model);
+            using var context = new UniversityDatabase();
+
+            var newLesGroup = LessonGroup.Create(context, model);
             if (newLesGroup == null)
             {
                 return null;
             }
-            using var context = new UniversityDatabase();
+            
             await context.LessonGroups.AddAsync(newLesGroup);
             await context.SaveChangesAsync();
             return newLesGroup.GetViewModel;
@@ -93,19 +95,19 @@ namespace Database.Implements
         public async Task<LessonGroupViewModel?> Update(LessonGroupBindingModel model)
         {
             using var context = new UniversityDatabase();
-            var lesgroup = await context.LessonGroups.FirstOrDefaultAsync(x => x.Id == model.Id);
+            var lesgroup = await context.LessonGroups.Include(d => d.Lesson).Include(t => t.Group).FirstOrDefaultAsync(x => x.Id == model.Id);
             if (lesgroup == null)
             {
                 return null;
             }
-            lesgroup.Update(model);
+            lesgroup.Update(context, model);
             await context.SaveChangesAsync();
             return lesgroup.GetViewModel;
         }
         public async Task<LessonGroupViewModel?> Delete(LessonGroupBindingModel model)
         {
             using var context = new UniversityDatabase();
-            var lesgroup = await context.LessonGroups.FirstOrDefaultAsync(x => x.Id == model.Id);
+            var lesgroup = await context.LessonGroups.Include(d => d.Lesson).Include(t => t.Group).FirstOrDefaultAsync(x => x.Id == model.Id);
             if (lesgroup != null)
             {
                 context.LessonGroups.Remove(lesgroup);

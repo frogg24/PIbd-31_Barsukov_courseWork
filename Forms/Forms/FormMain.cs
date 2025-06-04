@@ -70,5 +70,14 @@ namespace Forms
                 form.ShowDialog();
             }
         }
+
+        private void buttonTimeTable_Click(object sender, EventArgs e)
+        {
+            var service = Program.ServiceProvider?.GetService(typeof(FormTimeTable));
+            if (service is FormTimeTable form)
+            {
+                form.ShowDialog();
+            }
+        }
     }
 }

@@ -22,8 +22,8 @@ namespace Database.Models
         public int GroupId { get; private set; }
         public virtual Lesson Lesson { get; set; }
 
-        public virtual Technic Technic { get; set; }
-        public static LessonGroup? Create(LessonGroupBindingModel model)
+        public virtual Group Group { get; set; }
+        public static LessonGroup? Create(UniversityDatabase context, LessonGroupBindingModel model)
         {
             if (model == null) return null;
 
@@ -31,17 +31,22 @@ namespace Database.Models
             {
                 Id = model.Id,
                 LessonId = model.LessonId,
-                GroupId = model.GroupId
+                GroupId = model.GroupId,
+
+                Lesson = context.Lessons.FirstOrDefault(d => d.Id == model.LessonId),
+                Group = context.Groups.FirstOrDefault(d => d.Id == model.GroupId),
             };
         }
 
-        public void Update(LessonGroupBindingModel model)
+        public void Update(UniversityDatabase context, LessonGroupBindingModel model)
         {
             if (model == null) return;
 
             //TODO не уверен что апдейт вообще нужен для промежуточных сущностей
             LessonId = model.LessonId;
             GroupId = model.GroupId;
+            Lesson = context.Lessons.FirstOrDefault(d => d.Id == model.LessonId);
+            Group = context.Groups.FirstOrDefault(d => d.Id == model.GroupId);
         }
 
         public LessonGroupViewModel GetViewModel => new()

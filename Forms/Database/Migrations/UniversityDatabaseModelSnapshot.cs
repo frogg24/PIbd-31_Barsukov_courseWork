@@ -148,16 +148,11 @@ namespace Database.Migrations
                     b.Property<int>("LessonId")
                         .HasColumnType("integer");
 
-                    b.Property<int>("TechnicId")
-                        .HasColumnType("integer");
-
                     b.HasKey("Id");
 
                     b.HasIndex("GroupId");
 
                     b.HasIndex("LessonId");
-
-                    b.HasIndex("TechnicId");
 
                     b.ToTable("LessonGroups");
                 });
@@ -268,22 +263,26 @@ namespace Database.Migrations
 
             modelBuilder.Entity("Database.Models.Lesson", b =>
                 {
-                    b.HasOne("Database.Models.Room", null)
+                    b.HasOne("Database.Models.Room", "Room")
                         .WithMany("Lessons")
                         .HasForeignKey("RoomId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("Database.Models.Subject", null)
+                    b.HasOne("Database.Models.Subject", "Subject")
                         .WithMany("Lessons")
                         .HasForeignKey("SubjectId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.Navigation("Room");
+
+                    b.Navigation("Subject");
                 });
 
             modelBuilder.Entity("Database.Models.LessonGroup", b =>
                 {
-                    b.HasOne("Database.Models.Group", null)
+                    b.HasOne("Database.Models.Group", "Group")
                         .WithMany("LessonGroups")
                         .HasForeignKey("GroupId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -295,15 +294,9 @@ namespace Database.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("Database.Models.Technic", "Technic")
-                        .WithMany()
-                        .HasForeignKey("TechnicId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                    b.Navigation("Group");
 
                     b.Navigation("Lesson");
-
-                    b.Navigation("Technic");
                 });
 
             modelBuilder.Entity("Database.Models.Room", b =>

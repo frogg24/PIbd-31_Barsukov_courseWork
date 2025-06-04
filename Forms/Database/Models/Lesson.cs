@@ -28,7 +28,10 @@ namespace Database.Models
         [ForeignKey("LessonId")]
         public virtual List<LessonGroup> LessonGroups { get; set; } = new();
 
-        public static Lesson? Create(LessonBindingModel model)
+        public virtual Subject Subject { get; set; }
+        public virtual Room Room { get; set; }
+
+        public static Lesson? Create(UniversityDatabase context, LessonBindingModel model)
         {
             if (model == null) return null;
 
@@ -39,10 +42,13 @@ namespace Database.Models
                 Day = model.Day,
                 Time = model.Time,
                 SubjectId = model.SubjectId,
+                
+                Subject = context.Subjects.FirstOrDefault(d => d.Id == model.SubjectId),
+                Room = context.Rooms.FirstOrDefault(d => d.Id == model.RoomId),
             };
         }
 
-        public void Update(LessonBindingModel model)
+        public void Update(UniversityDatabase context, LessonBindingModel model)
         {
             if (model == null) return;
 
@@ -50,6 +56,9 @@ namespace Database.Models
             Day = model.Day;
             Time = model.Time;
             SubjectId = model.SubjectId;
+
+            Subject = context.Subjects.FirstOrDefault(d => d.Id == model.SubjectId);
+            Room = context.Rooms.FirstOrDefault(d => d.Id == model.RoomId);
         }
 
         public LessonViewModel GetViewModel => new()
@@ -59,6 +68,9 @@ namespace Database.Models
             Day = Day,
             Time = Time,
             SubjectId = SubjectId,
+
+            SubjectTitle = Subject.Title,
+            RoomNumber  = Room.Building.Number.ToString() + "-" + Room.Number.ToString(),
         };
     }
 }

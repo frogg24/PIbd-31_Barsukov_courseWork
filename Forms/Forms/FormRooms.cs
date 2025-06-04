@@ -249,6 +249,7 @@ namespace Forms
             int Id = Convert.ToInt32(dataGridViewRooms.SelectedRows[0].Cells["Id"].Value);
             int num = Convert.ToInt32(dataGridViewRooms.SelectedRows[0].Cells["Number"].Value);
             int bId = Convert.ToInt32(dataGridViewRooms.SelectedRows[0].Cells["BuildingId"].Value);
+            int bN = Convert.ToInt32(dataGridViewRooms.SelectedRows[0].Cells["BuildingNumber"].Value);
 
             if (dataGridViewRooms.SelectedRows[0].Cells["availableString"].FormattedValue.ToString() == "В эксплуатации")
             {
@@ -266,7 +267,7 @@ namespace Forms
 
             await _client.PutAsJsonAsync("api/Room/UpdateRoom", newRoom);
 
-            CreateDoc(Id, num, bId, 1);
+            CreateDoc(Id, num, bN, 1);
 
             LoadData();
         }
@@ -276,6 +277,7 @@ namespace Forms
             int Id = Convert.ToInt32(dataGridViewRooms.SelectedRows[0].Cells["Id"].Value);
             int num = Convert.ToInt32(dataGridViewRooms.SelectedRows[0].Cells["Number"].Value);
             int bId = Convert.ToInt32(dataGridViewRooms.SelectedRows[0].Cells["BuildingId"].Value);
+            int bN = Convert.ToInt32(dataGridViewRooms.SelectedRows[0].Cells["BuildingNumber"].Value);
 
             if (dataGridViewRooms.SelectedRows[0].Cells["availableString"].FormattedValue.ToString() == "Выведено из эксплуатации")
             {
@@ -294,7 +296,7 @@ namespace Forms
 
             await _client.PutAsJsonAsync("api/Room/UpdateRoom", newRoom);
 
-            CreateDoc(Id, num, bId, 2);
+            CreateDoc(Id, num, bN, 2);
 
             LoadData();
         }
@@ -340,6 +342,7 @@ namespace Forms
             int Id = Convert.ToInt32(dataGridViewRooms.SelectedRows[0].Cells["Id"].Value);
             int num = Convert.ToInt32(dataGridViewRooms.SelectedRows[0].Cells["Number"].Value);
             int bId = Convert.ToInt32(dataGridViewRooms.SelectedRows[0].Cells["BuildingId"].Value);
+            int bN = Convert.ToInt32(dataGridViewRooms.SelectedRows[0].Cells["BuildingNumber"].Value);
 
             if (dataGridViewRooms.SelectedRows[0].Cells["availableString"].FormattedValue.ToString() == "Выведено из эксплуатации")
             {
@@ -388,7 +391,7 @@ namespace Forms
                 }
             }
 
-            CreateDoc(Id, num, bId, 3, data);
+            CreateDoc(Id, num, bN, 3, data);
         }
 
         private async void CreateDoc(int Id, int num, int bId, int type, DateTime? dateEnd = null)

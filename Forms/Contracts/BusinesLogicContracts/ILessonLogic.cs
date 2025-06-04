@@ -14,7 +14,7 @@ namespace Contracts.BusinesLogicContracts
         Task<List<LessonViewModel>?> ReadList(LessonSearchModel? model);
         Task<LessonViewModel?> ReadElement(LessonSearchModel model);
         //bool ValidateTimeConflict(LessonBindingModel model); // Проверка коллизий расписания
-        Task<bool> Create(LessonBindingModel model);
+        Task<LessonViewModel?> Create(LessonBindingModel model);
         Task<bool> Update(LessonBindingModel model);
         Task<bool> Delete(LessonBindingModel model);
     }

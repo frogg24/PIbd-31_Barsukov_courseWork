@@ -24,5 +24,11 @@ namespace Contracts.ViewModels
 
         [DisplayName("ID предмета")]
         public int SubjectId { get; set; }
+
+        [DisplayName("Название предмета")]
+        public string SubjectTitle { get; set; }
+
+        [DisplayName("Номер комнаты")]
+        public string RoomNumber { get; set; }
     }
 }

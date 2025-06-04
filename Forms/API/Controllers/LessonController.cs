@@ -72,6 +72,20 @@ namespace API.Controllers
             }
         }
 
+        [HttpGet]
+        public async Task<IActionResult> GetListLG([FromQuery] LessonGroupSearchModel? model)
+        {
+            try
+            {
+                var result = await _lessonGroupLogic.ReadList(model);
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(ex.Message);
+            }
+        }
+
         [HttpPost]
         public async Task<IActionResult> AddLessonGroup(LessonGroupBindingModel model)
         {

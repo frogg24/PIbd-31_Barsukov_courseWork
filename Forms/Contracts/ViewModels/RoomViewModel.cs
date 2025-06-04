@@ -22,5 +22,7 @@ namespace Contracts.ViewModels
 
         [DisplayName("Номер корпуса")]
         public int BuildingNumber { get; set; }
+
+        public string DisplayString => $"{BuildingNumber}-{Number}";
     }
 }
