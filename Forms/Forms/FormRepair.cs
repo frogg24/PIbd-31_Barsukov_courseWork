@@ -1,14 +1,8 @@
 ﻿using Contracts.BindingModels;
 using DesctopSheduleManager.Utilities;
+using Microsoft.Extensions.Logging;
 using System;
-using System.Collections.Generic;
-using System.ComponentModel;
-using System.Data;
-using System.Drawing;
-using System.Linq;
 using System.Net.Http.Json;
-using System.Text;
-using System.Threading.Tasks;
 using System.Windows.Forms;
 
 namespace Forms
@@ -16,32 +10,60 @@ namespace Forms
     public partial class FormRepair : Form
     {
         private readonly HttpClient _client;
-        int _roomId;
-        int _roomNumber;
+        private readonly ILogger<FormRepair> _logger;
+        private int _roomId;
+        private int _roomNumber;
+        public DateTime d { get; set; }
+
         public int roomId { set { _roomId = value; } }
         public int roomNumber { set { _roomNumber = value; } }
-        public DateTime d { get; set; }
-        public FormRepair()
+
+        public FormRepair(ILogger<FormRepair> logger)
         {
             InitializeComponent();
             _client = ApiClient.Instance;
+            _logger = logger;
+            _logger.LogInformation("Форма ремонта аудитории инициализирована");
         }
 
         private async void buttonRepair_Click(object sender, EventArgs e)
         {
-            d = monthCalendarEnd.SelectionStart;
-            HistoryBindingModel his = new HistoryBindingModel()
+            try
             {
-                RoomId = _roomId,
-                StartDate = monthCalendarStart.SelectionStart,
-                EndDate = monthCalendarEnd.SelectionStart,
-                Comment = $"Ремонт в аудитории {_roomNumber}"
-            };
-            await _client.PostAsJsonAsync("api/History/CreateHistory", his);
+                d = monthCalendarEnd.SelectionStart;
+                DateTime startDate = monthCalendarStart.SelectionStart;
+                DateTime endDate = monthCalendarEnd.SelectionStart;
 
+                _logger.LogInformation("Начало создания записи о ремонте. Аудитория: {RoomNumber} (ID: {RoomId}), Период: {StartDate} - {EndDate}", _roomNumber, _roomId, startDate.ToShortDateString(), endDate.ToShortDateString());
 
-            DialogResult = DialogResult.OK;
-            Close();
+                HistoryBindingModel his = new HistoryBindingModel()
+                {
+                    RoomId = _roomId,
+                    StartDate = startDate,
+                    EndDate = endDate,
+                    Comment = $"Ремонт в аудитории {_roomNumber}"
+                };
+
+                var response = await _client.PostAsJsonAsync("api/History/CreateHistory", his);
+
+                if (response.IsSuccessStatusCode)
+                {
+                    _logger.LogInformation("Запись о ремонте успешно создана");
+                }
+                else
+                {
+                    var error = await response.Content.ReadAsStringAsync();
+                    _logger.LogError("Ошибка при создании записи о ремонте: {Error}", error);
+                }
+
+                DialogResult = DialogResult.OK;
+                Close();
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Ошибка при создании записи о ремонте");
+                MessageBox.Show("Произошла ошибка при создании записи о ремонте", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
         }
     }
 }

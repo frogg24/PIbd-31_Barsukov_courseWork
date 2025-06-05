@@ -1,15 +1,10 @@
 ﻿using Contracts.ViewModels;
 using Database.Models;
 using DesctopSheduleManager.Utilities;
+using Microsoft.Extensions.Logging;
 using System;
 using System.Collections.Generic;
-using System.ComponentModel;
-using System.Data;
-using System.Drawing;
-using System.Linq;
 using System.Net.Http.Json;
-using System.Text;
-using System.Threading.Tasks;
 using System.Windows.Forms;
 
 namespace Forms
@@ -17,42 +12,68 @@ namespace Forms
     public partial class FormRoomTechnics : Form
     {
         private readonly HttpClient _client;
-        int _roomId;
-        int _roomNumber;
-        int _buildNumber;
+        private readonly ILogger<FormRoomTechnics> _logger;
+        private int _roomId;
+        private int _roomNumber;
+        private int _buildNumber;
+
         public int roomId { set { _roomId = value; } }
         public int roomNumber { set { _roomNumber = value; } }
         public int buildNumber { set { _buildNumber = value; } }
-        public FormRoomTechnics()
+
+        public FormRoomTechnics(ILogger<FormRoomTechnics> logger)
         {
             InitializeComponent();
             _client = ApiClient.Instance;
+            _logger = logger;
+            _logger.LogInformation("Форма списка техники в аудитории инициализирована");
         }
+
         private async void LoadData()
         {
-            var roomTecs = await _client.GetFromJsonAsync<List<RoomTechnicViewModel>>($"api/Room/GetRoomTechnic?roomid={_roomId}");
-            if (roomTecs != null)
+            try
             {
-                dataGridView.DataSource = roomTecs;
+                _logger.LogInformation("Загрузка техники для аудитории {BuildingNumber}-{RoomNumber} (ID: {RoomId})",
+                    _buildNumber, _roomNumber, _roomId);
 
-                labelRoomNumber.Text = $"Техника в аудитории {_buildNumber}-{_roomNumber}";
+                var roomTecs = await _client.GetFromJsonAsync<List<RoomTechnicViewModel>>(
+                    $"api/Room/GetRoomTechnic?roomid={_roomId}");
 
-                dataGridView.Columns["technicid"].Visible = false;
-                dataGridView.Columns["roomid"].Visible = false;
-                dataGridView.Columns["quantity"].AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
-                dataGridView.Columns["technicname"].AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
-                dataGridView.Columns["roomnumber"].Visible = false;
+                if (roomTecs != null)
+                {
+                    dataGridView.DataSource = roomTecs;
+                    labelRoomNumber.Text = $"Техника в аудитории {_buildNumber}-{_roomNumber}";
 
-                dataGridView.ClearSelection();
+                    dataGridView.Columns["technicid"].Visible = false;
+                    dataGridView.Columns["roomid"].Visible = false;
+                    dataGridView.Columns["quantity"].AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
+                    dataGridView.Columns["technicname"].AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
+                    dataGridView.Columns["roomnumber"].Visible = false;
+                    dataGridView.ClearSelection();
+
+                    _logger.LogInformation("Загружено {TechnicCount} единиц техники", roomTecs.Count);
+                }
+                else
+                {
+                    _logger.LogWarning("Техника для аудитории не найдена");
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Ошибка при загрузке техники аудитории");
+                MessageBox.Show("Ошибка загрузки данных", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
+
         private void FormRoomTechnics_Load(object sender, EventArgs e)
         {
+            _logger.LogInformation("Загрузка формы списка техники");
             LoadData();
         }
 
         private void buttonAdd_Click(object sender, EventArgs e)
         {
+            _logger.LogInformation("Открытие формы добавления техники");
             var service = Program.ServiceProvider?.GetService(typeof(FormRoomTechnic));
             if (service is FormRoomTechnic form)
             {
@@ -60,14 +81,15 @@ namespace Forms
                 form.remove = false;
                 if (form.ShowDialog() == DialogResult.OK)
                 {
+                    _logger.LogInformation("Техника успешно добавлена");
                     LoadData();
                 }
             }
         }
 
-        private async void buttonDelete_Click(object sender, EventArgs e)
+        private void buttonDelete_Click(object sender, EventArgs e)
         {
-            //TODO: Каскадное удаление
+            _logger.LogInformation("Открытие формы удаления техники");
             var service = Program.ServiceProvider?.GetService(typeof(FormRoomTechnic));
             if (service is FormRoomTechnic form)
             {
@@ -75,6 +97,7 @@ namespace Forms
                 form.remove = true;
                 if (form.ShowDialog() == DialogResult.OK)
                 {
+                    _logger.LogInformation("Техника успешно удалена");
                     LoadData();
                 }
             }

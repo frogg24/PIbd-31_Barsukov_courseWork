@@ -1,24 +1,23 @@
-﻿using System;
-using System.Collections.Generic;
-using System.ComponentModel;
-using System.Data;
-using System.Drawing;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿using Microsoft.Extensions.Logging;
+using System;
 using System.Windows.Forms;
 
 namespace Forms
 {
     public partial class FormMain : Form
     {
-        public FormMain()
+        private readonly ILogger<FormMain> _logger;
+
+        public FormMain(ILogger<FormMain> logger)
         {
             InitializeComponent();
+            _logger = logger;
+            _logger.LogInformation("Главная форма инициализирована");
         }
 
         private void buttonBuildings_Click(object sender, EventArgs e)
         {
+            _logger.LogInformation("Открытие формы корпусов");
             var service = Program.ServiceProvider?.GetService(typeof(FormBuildings));
             if (service is FormBuildings form)
             {
@@ -28,6 +27,7 @@ namespace Forms
 
         private void buttonTechnics_Click(object sender, EventArgs e)
         {
+            _logger.LogInformation("Открытие формы техники");
             var service = Program.ServiceProvider?.GetService(typeof(FormTechnics));
             if (service is FormTechnics form)
             {
@@ -37,6 +37,7 @@ namespace Forms
 
         private void buttonDepartments_Click(object sender, EventArgs e)
         {
+            _logger.LogInformation("Открытие формы кафедр");
             var service = Program.ServiceProvider?.GetService(typeof(FormDepartments));
             if (service is FormDepartments form)
             {
@@ -46,6 +47,7 @@ namespace Forms
 
         private void buttonSubjects_Click(object sender, EventArgs e)
         {
+            _logger.LogInformation("Открытие формы дисциплин");
             var service = Program.ServiceProvider?.GetService(typeof(FormSubjects));
             if (service is FormSubjects form)
             {
@@ -55,6 +57,7 @@ namespace Forms
 
         private void buttonGroups_Click(object sender, EventArgs e)
         {
+            _logger.LogInformation("Открытие формы групп");
             var service = Program.ServiceProvider?.GetService(typeof(FormGroups));
             if (service is FormGroups form)
             {
@@ -64,6 +67,7 @@ namespace Forms
 
         private void buttonRooms_Click(object sender, EventArgs e)
         {
+            _logger.LogInformation("Открытие формы аудиторий");
             var service = Program.ServiceProvider?.GetService(typeof(FormRooms));
             if (service is FormRooms form)
             {
@@ -73,6 +77,7 @@ namespace Forms
 
         private void buttonTimeTable_Click(object sender, EventArgs e)
         {
+            _logger.LogInformation("Открытие формы расписания");
             var service = Program.ServiceProvider?.GetService(typeof(FormTimeTable));
             if (service is FormTimeTable form)
             {

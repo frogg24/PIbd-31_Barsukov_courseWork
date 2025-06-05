@@ -4,6 +4,7 @@ using Contracts.BusinesLogicContracts;
 using Contracts.ViewModels;
 using Database.Models;
 using DesctopSheduleManager.Utilities;
+using Microsoft.Extensions.Logging;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -20,18 +21,23 @@ namespace Forms
     public partial class FormGroups : Form
     {
         private readonly HttpClient _client;
+        private readonly ILogger<FormGroups> _logger;
         private int _sortTypeGroup;
         private int _sortTypeDep;
-        public FormGroups()
+
+        public FormGroups(ILogger<FormGroups> logger)
         {
             InitializeComponent();
             _client = ApiClient.Instance;
+            _logger = logger;
             _sortTypeGroup = 0;
             _sortTypeDep = 0;
+            _logger.LogInformation("Форма списка групп инициализирована");
         }
 
         private void FormGroups_Load(object sender, EventArgs e)
         {
+            _logger.LogInformation("Загрузка формы списка групп");
             LoadData();
         }
 
@@ -39,12 +45,13 @@ namespace Forms
         {
             try
             {
-                var technics = await _client.GetFromJsonAsync<List<GroupViewModel>>("api/Group/GetList");
+                _logger.LogInformation("Начало загрузки данных групп и кафедр");
+                var groups = await _client.GetFromJsonAsync<List<GroupViewModel>>("api/Group/GetList");
                 var deps = await _client.GetFromJsonAsync<List<DepartmentViewModel>>("api/Department/GetList");
 
-                if (technics != null && deps != null)
+                if (groups != null && deps != null)
                 {
-                    dataGridViewGroups.DataSource = technics;
+                    dataGridViewGroups.DataSource = groups;
                     dataGridViewGroups.Columns["name"].AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
                     dataGridViewGroups.Columns["departmentid"].Visible = false;
                     dataGridViewGroups.Columns["departmentname"].AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
@@ -54,21 +61,29 @@ namespace Forms
                     {
                         checkedListBoxDeps.Items.Add(dep.Name);
                     }
+                    _logger.LogInformation("Успешно загружено {GroupCount} групп и {DepartmentCount} кафедр", groups.Count, deps.Count);
+                }
+                else
+                {
+                    _logger.LogWarning("Не удалось загрузить данные групп или кафедр");
                 }
             }
             catch (Exception ex)
             {
+                _logger.LogError(ex, "Ошибка при загрузке данных групп и кафедр");
                 MessageBox.Show(ex.Message, "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 
         private void buttonAdd_Click(object sender, EventArgs e)
         {
+            _logger.LogInformation("Открытие формы добавления новой группы");
             var service = Program.ServiceProvider?.GetService(typeof(FormGroup));
             if (service is FormGroup form)
             {
                 if (form.ShowDialog() == DialogResult.OK)
                 {
+                    _logger.LogInformation("Новая группа успешно добавлена");
                     LoadData();
                     _sortTypeGroup = 0;
                     _sortTypeDep = 0;
@@ -80,93 +95,124 @@ namespace Forms
         {
             if (dataGridViewGroups.SelectedRows.Count == 1)
             {
+                int id = Convert.ToInt32(dataGridViewGroups.SelectedRows[0].Cells["Id"].Value);
+                _logger.LogInformation("Открытие формы редактирования группы (ID: {GroupId})", id);
+
                 var service = Program.ServiceProvider?.GetService(typeof(FormGroup));
                 if (service is FormGroup form)
                 {
-                    form.Id = Convert.ToInt32(dataGridViewGroups.SelectedRows[0].Cells["Id"].Value);
+                    form.Id = id;
                     if (form.ShowDialog() == DialogResult.OK)
                     {
+                        _logger.LogInformation("Группа (ID: {GroupId}) успешно обновлена", id);
                         LoadData();
                         _sortTypeGroup = 0;
                         _sortTypeDep = 0;
                     }
                 }
             }
+            else
+            {
+                _logger.LogWarning("Попытка редактирования без выбранной группы");
+            }
         }
 
         private async void buttonDelete_Click(object sender, EventArgs e)
         {
-            //TODO: Каскадное удаление
             if (dataGridViewGroups.SelectedRows.Count == 1)
             {
+                int id = Convert.ToInt32(dataGridViewGroups.SelectedRows[0].Cells["Id"].Value);
+
                 if (MessageBox.Show("Удалить запись?", "Вопрос", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
                 {
-                    int id = Convert.ToInt32(dataGridViewGroups.SelectedRows[0].Cells["Id"].Value);
+                    _logger.LogInformation("Попытка удаления группы (ID: {GroupId})", id);
 
                     try
                     {
-                        var technics = await _client.DeleteAsync($"api/Group/DeleteGroup/{id}");
+                        var response = await _client.DeleteAsync($"api/Group/DeleteGroup/{id}");
+                        _logger.LogInformation("Группа (ID: {GroupId}) успешно удалена", id);
                         LoadData();
                         _sortTypeGroup = 0;
                         _sortTypeDep = 0;
                     }
                     catch (Exception ex)
                     {
+                        _logger.LogError(ex, "Ошибка при удалении группы (ID: {GroupId})", id);
                         MessageBox.Show(ex.Message, "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error);
                     }
                 }
+                else
+                {
+                    _logger.LogInformation("Удаление группы (ID: {GroupId}) отменено пользователем", id);
+                }
+            }
+            else
+            {
+                _logger.LogWarning("Попытка удаления без выбранной группы");
             }
         }
 
         private async void buttonSearch_Click(object sender, EventArgs e)
         {
+            _logger.LogInformation("Начало поиска групп");
+
             if (string.IsNullOrWhiteSpace(textBoxSearch.Text))
             {
+                _logger.LogInformation("Поиск с пустым запросом - загрузка полного списка");
                 LoadData();
                 return;
             }
-            string req = string.Empty;
+
+            string req = textBoxSearch.Text;
+            _logger.LogInformation("Поиск групп по названию: {SearchQuery}", req);
+
             try
             {
-                if (!string.IsNullOrWhiteSpace(textBoxSearch.Text))
-                {
-                    req = textBoxSearch.Text;
-                }
+                var groups = await _client.GetFromJsonAsync<List<GroupViewModel>>($"api/Group/GetList?name={req}");
+                dataGridViewGroups.DataSource = groups;
+                _logger.LogInformation("Найдено {GroupCount} групп по запросу '{SearchQuery}'",  groups?.Count ?? 0, req);
             }
             catch (Exception ex)
             {
-                MessageBox.Show("Что-то не то", "Ошибка", MessageBoxButtons.OK);
-                return;
+                _logger.LogError(ex, "Ошибка при поиске групп по запросу '{SearchQuery}'", req);
+                MessageBox.Show("Произошла ошибка при поиске", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
-            var groups = await _client.GetFromJsonAsync<List<GroupViewModel>>($"api/Group/GetList?name={req}");
-            dataGridViewGroups.DataSource = groups;
         }
 
         private async void buttonFilter_Click(object sender, EventArgs e)
         {
-            var deps = await _client.GetFromJsonAsync<List<DepartmentViewModel>>($"api/Department/GetList");
-            var groups = await _client.GetFromJsonAsync<List<GroupViewModel>>("api/Group/GetList");
+            _logger.LogInformation("Применение фильтра по кафедрам");
 
-            List<string> list = new List<string>();
-
-            foreach (var dep in checkedListBoxDeps.CheckedItems)
+            try
             {
-                list.Add(dep.ToString());
-            }
+                var deps = await _client.GetFromJsonAsync<List<DepartmentViewModel>>("api/Department/GetList");
+                var groups = await _client.GetFromJsonAsync<List<GroupViewModel>>("api/Group/GetList");
 
-            if (list.Count ==  0)
-            {
-                foreach (var dep in checkedListBoxDeps.Items)
+                List<string> selectedDeps = new List<string>();
+                foreach (var dep in checkedListBoxDeps.CheckedItems)
                 {
-                    list.Add(dep.ToString());
+                    selectedDeps.Add(dep.ToString());
                 }
+
+                if (selectedDeps.Count == 0)
+                {
+                    _logger.LogInformation("Не выбрано ни одной кафедры - показываем все");
+                    selectedDeps = checkedListBoxDeps.Items.Cast<string>().ToList();
+                }
+
+                var filteredDeps = deps.Where(d => selectedDeps.Contains(d.Name)).ToList();
+                var filteredDepIds = filteredDeps.Select(d => d.Id).ToList();
+
+                var filteredGroups = groups?.Where(g => filteredDepIds.Contains(g.DepartmentId)).ToList() ?? new List<GroupViewModel>();
+
+                dataGridViewGroups.DataSource = filteredGroups;
+                _logger.LogInformation("Применен фильтр по {DepartmentCount} кафедрам, найдено {GroupCount} групп", filteredDeps.Count, filteredGroups.Count);
             }
-
-            var filteredDeps = deps.Where(d => list.Contains(d.Name)).ToList();
-            var filteredDepIds = filteredDeps.Select(d => d.Id).ToList();
-
-            var filteredGroups = groups?.Where(g => filteredDepIds.Contains(g.DepartmentId)).ToList() ?? new List<GroupViewModel>();
-            dataGridViewGroups.DataSource = filteredGroups;
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Ошибка при фильтрации групп по кафедрам");
+                MessageBox.Show("Произошла ошибка при фильтрации", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
         }
     }
 }

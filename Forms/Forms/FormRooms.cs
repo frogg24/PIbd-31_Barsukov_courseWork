@@ -4,38 +4,38 @@ using Contracts.BusinesLogicContracts;
 using Contracts.Other;
 using Contracts.ViewModels;
 using DesctopSheduleManager.Utilities;
+using Microsoft.Extensions.Logging;
 using System;
 using System.Collections.Generic;
-using System.ComponentModel;
-using System.Data;
 using System.Diagnostics;
-using System.Drawing;
+using System.IO;
 using System.Linq;
 using System.Net.Http.Json;
-using System.Text;
-using System.Threading.Tasks;
 using System.Windows.Forms;
-using System.Xml.Linq;
 
 namespace Forms
 {
     public partial class FormRooms : Form
     {
         private readonly HttpClient _client;
-        public FormRooms()
+        private readonly ILogger<FormRooms> _logger;
+
+        public FormRooms(ILogger<FormRooms> logger)
         {
             InitializeComponent();
             _client = ApiClient.Instance;
+            _logger = logger;
+            _logger.LogInformation("Форма списка аудиторий инициализирована");
         }
 
         private void FormRooms_Load(object sender, EventArgs e)
         {
+            _logger.LogInformation("Загрузка формы списка аудиторий");
             LoadData();
         }
 
         private void RightColumn()
         {
-
             var availableColumnIndex = dataGridViewRooms.Columns["available"].Index;
 
             if (dataGridViewRooms.Columns.Contains("available"))
@@ -46,6 +46,7 @@ namespace Forms
                 {
                     return;
                 }
+
                 var newColumn = new DataGridViewTextBoxColumn
                 {
                     Name = "availableString",
@@ -70,25 +71,22 @@ namespace Forms
                 };
             }
         }
+
         private async void LoadData()
         {
             try
             {
+                _logger.LogInformation("Загрузка данных аудиторий");
                 var rooms = await _client.GetFromJsonAsync<List<RoomViewModel>>("api/Room/GetList");
                 var histories = await _client.GetFromJsonAsync<List<HistoryViewModel>>("api/History/GetList");
 
                 if (rooms != null)
                 {
                     dataGridViewRooms.DataSource = rooms;
-
-
                     dataGridViewRooms.Columns["number"].AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
-
                     dataGridViewRooms.Columns["available"].AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
                     dataGridViewRooms.Columns["available"].ReadOnly = true;
-
                     dataGridViewRooms.Columns["buildingid"].Visible = false;
-
                     dataGridViewRooms.Columns["buildingnumber"].AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
 
                     RightColumn();
@@ -105,21 +103,26 @@ namespace Forms
                             checkedListBoxBuilds.Items.Add(room.BuildingNumber);
                         }
                     }
+
+                    _logger.LogInformation("Загружено {RoomCount} аудиторий", rooms.Count);
                 }
             }
             catch (Exception ex)
             {
+                _logger.LogError(ex, "Ошибка при загрузке данных аудиторий");
                 MessageBox.Show(ex.Message, "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 
         private void buttonAdd_Click(object sender, EventArgs e)
         {
+            _logger.LogInformation("Открытие формы добавления аудитории");
             var service = Program.ServiceProvider?.GetService(typeof(FormRoom));
             if (service is FormRoom form)
             {
                 if (form.ShowDialog() == DialogResult.OK)
                 {
+                    _logger.LogInformation("Аудитория успешно добавлена");
                     LoadData();
                 }
             }
@@ -129,15 +132,23 @@ namespace Forms
         {
             if (dataGridViewRooms.SelectedRows.Count == 1)
             {
+                int id = Convert.ToInt32(dataGridViewRooms.SelectedRows[0].Cells["Id"].Value);
+                _logger.LogInformation("Открытие формы редактирования аудитории (ID: {RoomId})", id);
+
                 var service = Program.ServiceProvider?.GetService(typeof(FormRoom));
                 if (service is FormRoom form)
                 {
-                    form.Id = Convert.ToInt32(dataGridViewRooms.SelectedRows[0].Cells["Id"].Value);
+                    form.Id = id;
                     if (form.ShowDialog() == DialogResult.OK)
                     {
+                        _logger.LogInformation("Аудитория (ID: {RoomId}) успешно обновлена", id);
                         LoadData();
                     }
                 }
+            }
+            else
+            {
+                _logger.LogWarning("Попытка редактирования без выбранной аудитории");
             }
         }
 
@@ -145,20 +156,32 @@ namespace Forms
         {
             if (dataGridViewRooms.SelectedRows.Count == 1)
             {
+                int id = Convert.ToInt32(dataGridViewRooms.SelectedRows[0].Cells["Id"].Value);
+
                 if (MessageBox.Show("Удалить запись?", "Вопрос", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
                 {
-                    int id = Convert.ToInt32(dataGridViewRooms.SelectedRows[0].Cells["Id"].Value);
+                    _logger.LogInformation("Попытка удаления аудитории (ID: {RoomId})", id);
 
                     try
                     {
-                        var technics = await _client.DeleteAsync($"api/Room/DeleteRoom/{id}");
+                        await _client.DeleteAsync($"api/Room/DeleteRoom/{id}");
+                        _logger.LogInformation("Аудитория (ID: {RoomId}) успешно удалена", id);
                         LoadData();
                     }
                     catch (Exception ex)
                     {
+                        _logger.LogError(ex, "Ошибка при удалении аудитории (ID: {RoomId})", id);
                         MessageBox.Show(ex.Message, "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error);
                     }
                 }
+                else
+                {
+                    _logger.LogInformation("Удаление аудитории (ID: {RoomId}) отменено пользователем", id);
+                }
+            }
+            else
+            {
+                _logger.LogWarning("Попытка удаления без выбранной аудитории");
             }
         }
 
@@ -166,36 +189,38 @@ namespace Forms
         {
             if (string.IsNullOrWhiteSpace(textBoxSearch.Text))
             {
+                _logger.LogInformation("Поиск с пустым запросом - загрузка полного списка");
                 LoadData();
                 return;
             }
-            string req = string.Empty;
+
+            string req = textBoxSearch.Text;
+            _logger.LogInformation("Поиск аудиторий по номеру: {SearchQuery}", req);
+
             try
             {
-                if (!string.IsNullOrWhiteSpace(textBoxSearch.Text))
-                {
-                    req = textBoxSearch.Text;
-                }
+                var rooms = await _client.GetFromJsonAsync<List<RoomViewModel>>($"api/Room/GetList?number={req}");
+                dataGridViewRooms.DataSource = rooms;
+                RightColumn();
+                _logger.LogInformation("Найдено {RoomCount} аудиторий по запросу '{SearchQuery}'", rooms?.Count ?? 0, req);
             }
             catch (Exception ex)
             {
+                _logger.LogError(ex, "Ошибка при поиске аудиторий");
                 MessageBox.Show("Что-то не то", "Ошибка", MessageBoxButtons.OK);
-                return;
             }
-            var groups = await _client.GetFromJsonAsync<List<RoomViewModel>>($"api/Room/GetList?number={req}");
-            dataGridViewRooms.DataSource = groups;
-            RightColumn();
         }
 
         private async void buttonFilter_Click(object sender, EventArgs e)
         {
             try
             {
+                _logger.LogInformation("Применение фильтров к списку аудиторий");
+
                 var builds = await _client.GetFromJsonAsync<List<BuildingViewModel>>("api/Building/GetList");
                 var rooms = await _client.GetFromJsonAsync<List<RoomViewModel>>("api/Room/GetList");
 
                 if (builds == null || rooms == null) return;
-
 
                 var selectedBuildNumbers = new List<string>();
                 foreach (var item in checkedListBoxBuilds.CheckedItems)
@@ -203,13 +228,11 @@ namespace Forms
                     selectedBuildNumbers.Add(item.ToString());
                 }
 
-
                 var buildingFilter = selectedBuildNumbers.Any()
                     ? builds.Where(b => selectedBuildNumbers.Contains(b.Number.ToString())).ToList()
                     : builds;
 
                 var buildingIds = buildingFilter.Select(b => b.Id).ToList();
-
 
                 var selectedStatuses = new List<bool>();
                 foreach (var item in checkedListBoxAva.CheckedItems)
@@ -229,7 +252,6 @@ namespace Forms
                     ? selectedStatuses
                     : new List<bool> { true, false };
 
-
                 var filteredRooms = rooms
                     .Where(r => buildingIds.Contains(r.BuildingId))
                     .Where(r => statusFilter.Contains(r.Available))
@@ -237,15 +259,20 @@ namespace Forms
 
                 dataGridViewRooms.DataSource = filteredRooms;
                 RightColumn();
+                _logger.LogInformation("Применены фильтры: здания - {BuildingCount}, статусы - {StatusCount}. Результатов: {FilteredCount}",
+                    selectedBuildNumbers.Count, selectedStatuses.Count, filteredRooms.Count);
             }
             catch (Exception ex)
             {
+                _logger.LogError(ex, "Ошибка при фильтрации аудиторий");
                 MessageBox.Show(ex.Message, "Ошибка фильтрации", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 
         private async void buttonAv_Click(object sender, EventArgs e)
         {
+            if (dataGridViewRooms.SelectedRows.Count != 1) return;
+
             int Id = Convert.ToInt32(dataGridViewRooms.SelectedRows[0].Cells["Id"].Value);
             int num = Convert.ToInt32(dataGridViewRooms.SelectedRows[0].Cells["Number"].Value);
             int bId = Convert.ToInt32(dataGridViewRooms.SelectedRows[0].Cells["BuildingId"].Value);
@@ -253,27 +280,38 @@ namespace Forms
 
             if (dataGridViewRooms.SelectedRows[0].Cells["availableString"].FormattedValue.ToString() == "В эксплуатации")
             {
+                _logger.LogWarning("Попытка ввода в эксплуатацию уже эксплуатируемой аудитории {RoomNumber}-{BuildingNumber}", num, bN);
                 MessageBox.Show("Аудитория уже в эксплуатации", "", MessageBoxButtons.OK);
                 return;
             }
 
-            RoomBindingModel newRoom = new RoomBindingModel()
+            try
             {
-                Id = Id,
-                Number = num,
-                Available = true,
-                BuildingId = bId
-            };
+                RoomBindingModel newRoom = new RoomBindingModel()
+                {
+                    Id = Id,
+                    Number = num,
+                    Available = true,
+                    BuildingId = bId
+                };
 
-            await _client.PutAsJsonAsync("api/Room/UpdateRoom", newRoom);
+                await _client.PutAsJsonAsync("api/Room/UpdateRoom", newRoom);
+                _logger.LogInformation("Аудитория {RoomNumber}-{BuildingNumber} (ID: {RoomId}) введена в эксплуатацию", num, bN, Id);
 
-            CreateDoc(Id, num, bN, 1);
-
-            LoadData();
+                CreateDoc(Id, num, bN, 1);
+                LoadData();
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Ошибка при вводе аудитории в эксплуатацию");
+                MessageBox.Show("Ошибка при обновлении статуса аудитории", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
         }
 
         private async void buttonNotAv_Click(object sender, EventArgs e)
         {
+            if (dataGridViewRooms.SelectedRows.Count != 1) return;
+
             int Id = Convert.ToInt32(dataGridViewRooms.SelectedRows[0].Cells["Id"].Value);
             int num = Convert.ToInt32(dataGridViewRooms.SelectedRows[0].Cells["Number"].Value);
             int bId = Convert.ToInt32(dataGridViewRooms.SelectedRows[0].Cells["BuildingId"].Value);
@@ -281,41 +319,60 @@ namespace Forms
 
             if (dataGridViewRooms.SelectedRows[0].Cells["availableString"].FormattedValue.ToString() == "Выведено из эксплуатации")
             {
+                _logger.LogWarning("Попытка вывода из эксплуатации уже неэксплуатируемой аудитории {RoomNumber}-{BuildingNumber}", num, bN);
                 MessageBox.Show("Аудитория уже выведена из эксплуатации", "", MessageBoxButtons.OK);
                 return;
             }
 
-
-            RoomBindingModel newRoom = new RoomBindingModel()
+            try
             {
-                Id = Id,
-                Number = num,
-                Available = false,
-                BuildingId = bId
-            };
+                RoomBindingModel newRoom = new RoomBindingModel()
+                {
+                    Id = Id,
+                    Number = num,
+                    Available = false,
+                    BuildingId = bId
+                };
 
-            await _client.PutAsJsonAsync("api/Room/UpdateRoom", newRoom);
+                await _client.PutAsJsonAsync("api/Room/UpdateRoom", newRoom);
+                _logger.LogInformation("Аудитория {RoomNumber}-{BuildingNumber} (ID: {RoomId}) выведена из эксплуатации", num, bN, Id);
 
-            CreateDoc(Id, num, bN, 2);
-
-            LoadData();
+                CreateDoc(Id, num, bN, 2);
+                LoadData();
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Ошибка при выводе аудитории из эксплуатации");
+                MessageBox.Show("Ошибка при обновлении статуса аудитории", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
         }
 
         private void buttonAddTec_Click(object sender, EventArgs e)
         {
             if (dataGridViewRooms.SelectedRows.Count == 1)
             {
+                int roomId = Convert.ToInt32(dataGridViewRooms.SelectedRows[0].Cells["Id"].Value);
+                int roomNumber = Convert.ToInt32(dataGridViewRooms.SelectedRows[0].Cells["Number"].Value);
+                int buildNumber = Convert.ToInt32(dataGridViewRooms.SelectedRows[0].Cells["BuildingId"].Value);
+
+                _logger.LogInformation("Открытие формы добавления техники в аудиторию {RoomNumber} (ID: {RoomId})", roomNumber, roomId);
+
                 var service = Program.ServiceProvider?.GetService(typeof(FormRoomTechnics));
                 if (service is FormRoomTechnics form)
                 {
-                    form.roomNumber = Convert.ToInt32(dataGridViewRooms.SelectedRows[0].Cells["Number"].Value);
-                    form.roomId = Convert.ToInt32(dataGridViewRooms.SelectedRows[0].Cells["Id"].Value);
-                    form.buildNumber = Convert.ToInt32(dataGridViewRooms.SelectedRows[0].Cells["BuildingId"].Value);
+                    form.roomNumber = roomNumber;
+                    form.roomId = roomId;
+                    form.buildNumber = buildNumber;
                     if (form.ShowDialog() == DialogResult.OK)
                     {
+                        _logger.LogInformation("Техника успешно добавлена в аудиторию");
                         LoadData();
                     }
                 }
+            }
+            else
+            {
+                _logger.LogWarning("Попытка добавления техники без выбранной аудитории");
             }
         }
 
@@ -323,22 +380,34 @@ namespace Forms
         {
             if (dataGridViewRooms.SelectedRows.Count == 1)
             {
+                int roomId = Convert.ToInt32(dataGridViewRooms.SelectedRows[0].Cells["Id"].Value);
+                int roomNumber = Convert.ToInt32(dataGridViewRooms.SelectedRows[0].Cells["Number"].Value);
+                int buildNumber = Convert.ToInt32(dataGridViewRooms.SelectedRows[0].Cells["BuildingId"].Value);
+
+                _logger.LogInformation("Открытие истории аудитории {RoomNumber} (ID: {RoomId})", roomNumber, roomId);
+
                 var service = Program.ServiceProvider?.GetService(typeof(FormHistory));
                 if (service is FormHistory form)
                 {
-                    form.roomNumber = Convert.ToInt32(dataGridViewRooms.SelectedRows[0].Cells["Number"].Value);
-                    form.roomId = Convert.ToInt32(dataGridViewRooms.SelectedRows[0].Cells["Id"].Value);
-                    form.buildNumber = Convert.ToInt32(dataGridViewRooms.SelectedRows[0].Cells["BuildingId"].Value);
+                    form.roomNumber = roomNumber;
+                    form.roomId = roomId;
+                    form.buildNumber = buildNumber;
                     if (form.ShowDialog() == DialogResult.OK)
                     {
                         LoadData();
                     }
                 }
             }
+            else
+            {
+                _logger.LogWarning("Попытка просмотра истории без выбранной аудитории");
+            }
         }
 
         private async void buttonRepair_Click(object sender, EventArgs e)
         {
+            if (dataGridViewRooms.SelectedRows.Count != 1) return;
+
             int Id = Convert.ToInt32(dataGridViewRooms.SelectedRows[0].Cells["Id"].Value);
             int num = Convert.ToInt32(dataGridViewRooms.SelectedRows[0].Cells["Number"].Value);
             int bId = Convert.ToInt32(dataGridViewRooms.SelectedRows[0].Cells["BuildingId"].Value);
@@ -346,106 +415,139 @@ namespace Forms
 
             if (dataGridViewRooms.SelectedRows[0].Cells["availableString"].FormattedValue.ToString() == "Выведено из эксплуатации")
             {
-                var hist = await _client.GetFromJsonAsync<List<HistoryViewModel>>($"api/History/GetList?roomId={Id}");
-                hist.Reverse();
-                bool canRepair = true;
-                foreach (var h in hist)
+                try
                 {
-                    if (h.Comment.Contains("введена в эксплуатацию"))
+                    var hist = await _client.GetFromJsonAsync<List<HistoryViewModel>>($"api/History/GetList?roomId={Id}");
+                    hist.Reverse();
+                    bool canRepair = true;
+                    foreach (var h in hist)
                     {
-                        canRepair = true;
-                        break;
+                        if (h.Comment.Contains("введена в эксплуатацию"))
+                        {
+                            canRepair = true;
+                            break;
+                        }
+                        if (h.EndDate.HasValue)
+                        {
+                            canRepair = false;
+                            break;
+                        }
                     }
-                    if (h.EndDate.HasValue)
+                    if (!canRepair)
                     {
-                        canRepair = false;
-                        break;
+                        _logger.LogWarning("Попытка начала ремонта уже ремонтируемой аудитории {RoomNumber}-{BuildingNumber}", num, bN);
+                        MessageBox.Show("Аудитория уже в ремонте", "", MessageBoxButtons.OK);
+                        return;
                     }
                 }
-                if (!canRepair)
+                catch (Exception ex)
                 {
-                    MessageBox.Show("Аудитория уже в ремонте", "", MessageBoxButtons.OK);
+                    _logger.LogError(ex, "Ошибка при проверке истории аудитории");
+                    MessageBox.Show("Ошибка при проверке истории аудитории", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error);
                     return;
                 }
             }
 
-            RoomBindingModel newRoom = new RoomBindingModel()
+            try
             {
-                Id = Id,
-                Number = num,
-                Available = false,
-                BuildingId = bId
-            };
-
-            var service = Program.ServiceProvider?.GetService(typeof(FormRepair));
-            DateTime? data = null;
-            if (service is FormRepair form)
-            {
-                form.roomId = Convert.ToInt32(dataGridViewRooms.SelectedRows[0].Cells["Id"].Value);
-                form.roomNumber = Convert.ToInt32(dataGridViewRooms.SelectedRows[0].Cells["Number"].Value);
-                if (form.ShowDialog() == DialogResult.OK)
+                RoomBindingModel newRoom = new RoomBindingModel()
                 {
-                    await _client.PutAsJsonAsync("api/Room/UpdateRoom", newRoom);
-                    data = form.d;
-                    LoadData();
-                }
-            }
+                    Id = Id,
+                    Number = num,
+                    Available = false,
+                    BuildingId = bId
+                };
 
-            CreateDoc(Id, num, bN, 3, data);
+                _logger.LogInformation("Открытие формы ремонта аудитории {RoomNumber}-{BuildingNumber}", num, bN);
+
+                var service = Program.ServiceProvider?.GetService(typeof(FormRepair));
+                DateTime? data = null;
+                if (service is FormRepair form)
+                {
+                    form.roomId = Id;
+                    form.roomNumber = num;
+                    if (form.ShowDialog() == DialogResult.OK)
+                    {
+                        await _client.PutAsJsonAsync("api/Room/UpdateRoom", newRoom);
+                        data = form.d;
+                        _logger.LogInformation("Ремонт аудитории {RoomNumber}-{BuildingNumber} (ID: {RoomId}) начат", num, bN, Id);
+                        LoadData();
+                    }
+                }
+
+                CreateDoc(Id, num, bN, 3, data);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Ошибка при начале ремонта аудитории");
+                MessageBox.Show("Ошибка при начале ремонта", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
         }
 
         private async void CreateDoc(int Id, int num, int bId, int type, DateTime? dateEnd = null)
         {
-            List<string> positions = new();
-            List<string> names = new();
-
-            var service = Program.ServiceProvider?.GetService(typeof(FormSigns));
-            if (service is FormSigns form)
+            try
             {
-                if (form.ShowDialog() == DialogResult.OK)
+                _logger.LogInformation("Создание документа для аудитории {RoomNumber}-{BuildingNumber} (Тип: {DocType})", num, bId, type);
+
+                List<string> positions = new();
+                List<string> names = new();
+
+                var service = Program.ServiceProvider?.GetService(typeof(FormSigns));
+                if (service is FormSigns form)
                 {
-                    positions = form.Positions;
-                    names = form.Names;
+                    if (form.ShowDialog() == DialogResult.OK)
+                    {
+                        positions = form.Positions;
+                        names = form.Names;
+                    }
+                }
+
+                RoomReport rep = new RoomReport()
+                {
+                    RoomId = Id,
+                    RoomNumber = num,
+                    BuildingNumber = bId,
+                    date = DateTime.Now,
+                    Type = type,
+                    dateEnd = dateEnd,
+                };
+
+                for (int i = 0; i < positions.Count; i++)
+                {
+                    rep.signs.Add(new SignatureDto(positions[i], names[i]));
+                }
+
+                var response = await _client.PostAsJsonAsync("api/Report/CreateDocAV", rep);
+
+                if (response.IsSuccessStatusCode)
+                {
+                    var bytes = await response.Content.ReadAsByteArrayAsync();
+
+                    SaveFileDialog saveDialog = new SaveFileDialog();
+                    saveDialog.Filter = "PDF Files|*.pdf";
+                    saveDialog.DefaultExt = ".pdf";
+                    saveDialog.AddExtension = true;
+                    if (saveDialog.ShowDialog() == DialogResult.OK)
+                    {
+                        string filePath = saveDialog.FileName;
+                        File.WriteAllBytes(saveDialog.FileName, bytes);
+                        _logger.LogInformation("Документ успешно сохранен: {FilePath}", filePath);
+                        MessageBox.Show("Файл успешно сохранен!");
+                        Process.Start(new ProcessStartInfo(filePath) { UseShellExecute = true });
+                    }
+                }
+                else
+                {
+                    var error = await response.Content.ReadAsStringAsync();
+                    _logger.LogError("Ошибка при создании документа: {Error}", error);
+                    MessageBox.Show($"Ошибка: {error}");
                 }
             }
-
-            RoomReport rep = new RoomReport()
+            catch (Exception ex)
             {
-                RoomId = Id,
-                RoomNumber = num,
-                BuildingNumber = bId,
-                date = DateTime.Now,
-                Type = type,
-                dateEnd = dateEnd,
-            };
-
-            for (int i = 0; i < positions.Count; i++)
-            {
-                rep.signs.Add(new SignatureDto(positions[i], names[i]));
-            }
-
-            var response = await _client.PostAsJsonAsync("api/Report/CreateDocAV", rep);
-
-            if (response.IsSuccessStatusCode)
-            {
-                var bytes = await response.Content.ReadAsByteArrayAsync();
-                
-                SaveFileDialog saveDialog = new SaveFileDialog();
-                saveDialog.Filter = "PDF Files|*.pdf";
-                saveDialog.DefaultExt = ".pdf";
-                saveDialog.AddExtension = true;
-                if (saveDialog.ShowDialog() == DialogResult.OK)
-                {
-                    string filePath = saveDialog.FileName;
-                    File.WriteAllBytes(saveDialog.FileName, bytes);
-                    MessageBox.Show("Файл успешно сохранен!");
-                    Process.Start(new ProcessStartInfo(filePath) { UseShellExecute = true });
-                }
-            }
-            else
-            {
-                var error = await response.Content.ReadAsStringAsync();
-                MessageBox.Show($"Ошибка: {error}");
+                _logger.LogError(ex, "Ошибка при создании документа");
+                MessageBox.Show("Ошибка при создании документа", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 
@@ -453,17 +555,27 @@ namespace Forms
         {
             if (dataGridViewRooms.SelectedRows.Count == 1)
             {
+                int roomId = Convert.ToInt32(dataGridViewRooms.SelectedRows[0].Cells["Id"].Value);
+                int roomNumber = Convert.ToInt32(dataGridViewRooms.SelectedRows[0].Cells["Number"].Value);
+                int buildNumber = Convert.ToInt32(dataGridViewRooms.SelectedRows[0].Cells["BuildingId"].Value);
+
+                _logger.LogInformation("Открытие карточки аудитории {RoomNumber}-{BuildingNumber}", roomNumber, buildNumber);
+
                 var service = Program.ServiceProvider?.GetService(typeof(FormCard));
                 if (service is FormCard form)
                 {
-                    form.roomNumber = Convert.ToInt32(dataGridViewRooms.SelectedRows[0].Cells["Number"].Value);
-                    form.roomId = Convert.ToInt32(dataGridViewRooms.SelectedRows[0].Cells["Id"].Value);
-                    form.buildNumber = Convert.ToInt32(dataGridViewRooms.SelectedRows[0].Cells["BuildingId"].Value);
+                    form.roomNumber = roomNumber;
+                    form.roomId = roomId;
+                    form.buildNumber = buildNumber;
                     if (form.ShowDialog() == DialogResult.OK)
                     {
                         LoadData();
                     }
                 }
+            }
+            else
+            {
+                _logger.LogWarning("Попытка открытия карточки без выбранной аудитории");
             }
         }
     }

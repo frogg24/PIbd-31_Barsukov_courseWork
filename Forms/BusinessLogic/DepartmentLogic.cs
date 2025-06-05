@@ -3,106 +3,186 @@ using Contracts.BusinesLogicContracts;
 using Contracts.SearchModels;
 using Contracts.StorageContracts;
 using Contracts.ViewModels;
+using Microsoft.Extensions.Logging;
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Text;
 using System.Threading.Tasks;
 
 namespace BusinessLogic
 {
-    public class DepartmentLogic: IDepartmentLogic
+    public class DepartmentLogic : IDepartmentLogic
     {
-        //private readonly ILogger _logger;
+        private readonly ILogger<DepartmentLogic> _logger;
         private readonly IDepartmentStorage _departmentStorage;
-        public DepartmentLogic(/*ILogger<DepartmentLogic> logger,*/ IDepartmentStorage DepartmentStorage)
+
+        public DepartmentLogic(ILogger<DepartmentLogic> logger, IDepartmentStorage departmentStorage)
         {
-            //_logger = logger;
-            _departmentStorage = DepartmentStorage;
+            _logger = logger;
+            _departmentStorage = departmentStorage;
+            _logger.LogInformation("Инициализирован DepartmentLogic");
         }
+
         public async Task<List<DepartmentViewModel>?> ReadList(DepartmentSearchModel? model)
         {
-            //_logger.LogInformation("ReadList. DepartmentName:{DepartmentName}. Id:{Id}", model?.DepartmentName, model?.Id);
-            var list = model == null ? await _departmentStorage.GetFullList() : await _departmentStorage.GetFilteredList(model);
-            if (list == null)
+            _logger.LogDebug($"Получение списка кафедр. Фильтр: {model?.ToString()}");
+
+            try
             {
-                //_logger.LogWarning("ReadList return null list");
-                return null;
+                var list = model == null
+                    ? await _departmentStorage.GetFullList()
+                    : await _departmentStorage.GetFilteredList(model);
+
+                if (list == null)
+                {
+                    _logger.LogWarning("Список кафедр не найден");
+                    return null;
+                }
+
+                _logger.LogDebug($"Получено {list.Count} кафедр");
+                return list;
             }
-            //_logger.LogInformation("ReadList. Count:{Count}", list.Count);
-            return list;
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Ошибка при получении списка кафедр");
+                throw;
+            }
         }
+
         public async Task<DepartmentViewModel?> ReadElement(DepartmentSearchModel model)
         {
             if (model == null)
             {
+                _logger.LogError("Попытка чтения кафедры с null моделью");
                 throw new ArgumentNullException(nameof(model));
             }
-            //_logger.LogInformation("ReadElement. DepartmentName:{DepartmentName}. Id:{Id}", model.DepartmentName, model.Id);
-            var element = await _departmentStorage.GetElement(model);
-            if (element == null)
+
+            _logger.LogDebug($"Поиск кафедры по критериям {model.ToString()}");
+
+            try
             {
-                //_logger.LogWarning("ReadElement element not found");
-                return null;
+                var element = await _departmentStorage.GetElement(model);
+
+                if (element == null)
+                {
+                    _logger.LogWarning($"Кафедра не найдена по критериям {model.ToString()}");
+                    return null;
+                }
+
+                _logger.LogDebug($"Найдена кафедра ID: {model.Id}, Название: {model.Name}");
+                return element;
             }
-            //_logger.LogInformation("ReadElement find. Id:{Id}", element.Id);
-            return element;
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Ошибка при поиске кафедры");
+                throw;
+            }
         }
+
         public async Task<bool> Create(DepartmentBindingModel model)
         {
-            CheckModel(model);
-            var result = await _departmentStorage.Insert(model);
-            if ( result== null)
+            _logger.LogDebug($"Создание новой кафедры. Название: {model?.Name}");
+
+            try
             {
-                //_logger.LogWarning("Insert operation failed");
-                return false;
+                CheckModel(model);
+                var result = await _departmentStorage.Insert(model);
+
+                if (result == null)
+                {
+                    _logger.LogError($"Не удалось создать кафедру. Название: {model.Name}");
+                    return false;
+                }
+
+                _logger.LogInformation($"Создана новая кафедра. ID: {result.Id}, Название: {result.Name}");
+                return true;
             }
-            return true;
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Ошибка при создании кафедры");
+                throw;
+            }
         }
+
         public async Task<bool> Update(DepartmentBindingModel model)
         {
-            CheckModel(model);
-            var result = await _departmentStorage.Update(model);
-            if ( result == null)
+            _logger.LogDebug($"Обновление кафедры. ID: {model?.Id}, Название: {model?.Name}");
+
+            try
             {
-                //_logger.LogWarning("Update operation failed");
-                return false;
+                CheckModel(model);
+                var result = await _departmentStorage.Update(model);
+
+                if (result == null)
+                {
+                    _logger.LogError($"Не удалось обновить кафедру. ID: {model.Id}");
+                    return false;
+                }
+
+                _logger.LogInformation($"Обновлена кафедра. ID: {model.Id}, Название: {model.Name}");
+                return true;
             }
-            return true;
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Ошибка при обновлении кафедры");
+                throw;
+            }
         }
+
         public async Task<bool> Delete(DepartmentBindingModel model)
         {
-            CheckModel(model, false);
-            //_logger.LogInformation("Delete. Id:{Id}", model.Id);
-            var result = await (_departmentStorage.Delete(model));
-            if (result == null)
+            _logger.LogDebug($"Удаление кафедры. ID: {model?.Id}");
+
+            try
             {
-                //_logger.LogWarning("Delete operation failed");
-                return false;
+                CheckModel(model, false);
+                var result = await _departmentStorage.Delete(model);
+
+                if (result == null)
+                {
+                    _logger.LogError($"Не удалось удалить кафедру. ID: {model.Id}");
+                    return false;
+                }
+
+                _logger.LogInformation($"Удалена кафедра. ID: {model.Id}");
+                return true;
             }
-            return true;
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Ошибка при удалении кафедры");
+                throw;
+            }
         }
+
         private void CheckModel(DepartmentBindingModel model, bool withParams = true)
         {
             if (model == null)
             {
+                _logger.LogError("Передана null модель кафедры");
                 throw new ArgumentNullException(nameof(model));
             }
+
             if (!withParams)
             {
                 return;
             }
+
             if (string.IsNullOrEmpty(model.Name))
             {
+                _logger.LogError("Пустое название кафедры");
                 throw new ArgumentException("Название кафедры не может быть пустым", nameof(model.Name));
             }
-            //_logger.LogInformation("Department. DepartmentName:{DepartmentName}. Cost:{Cost}. Id:{Id}", model.DepartmentName, model.Cost, model.Id);
+
+            _logger.LogDebug($"Проверка уникальности названия кафедры: {model.Name}");
+
             var element = _departmentStorage.GetElement(new DepartmentSearchModel
             {
                 Name = model.Name
             }).Result;
+
             if (element != null && element.Id != model.Id)
             {
+                _logger.LogError($"Попытка создания дубликата кафедры. Название: {model.Name}");
                 throw new InvalidOperationException("Кафедра с таким названием уже есть");
             }
         }

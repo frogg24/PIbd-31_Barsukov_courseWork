@@ -3,6 +3,8 @@ using Contracts.BusinesLogicContracts;
 using Contracts.StorageContracts;
 using Database.Implements;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
+using NLog.Extensions.Logging;
 using PdfSharp.Fonts;
 
 namespace Forms
@@ -29,11 +31,11 @@ namespace Forms
 
         private static void ConfigureServices(ServiceCollection services)
         {
-            //services.AddLogging(option =>
-            //{
-            //    option.SetMinimumLevel(LogLevel.Information);
-            //    option.AddNLog("nlog.config");
-            //});
+            services.AddLogging(option =>
+            {
+                option.SetMinimumLevel(LogLevel.Information);
+                option.AddNLog("nlog.config");
+            });
 
             services.AddTransient<FormBuildings>();
             services.AddTransient<FormBuilding>();
