@@ -69,7 +69,7 @@
             Controls.Add(labelDepartment);
             Controls.Add(textName);
             Name = "FormDepartment";
-            Text = "FormDepartment";
+            Text = "Создание кафедры";
             Load += FormDepartment_Load;
             ResumeLayout(false);
             PerformLayout();

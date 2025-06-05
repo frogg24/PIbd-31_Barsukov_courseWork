@@ -159,7 +159,7 @@
             Controls.Add(dataGridViewGroups);
             Controls.Add(groupBox1);
             Name = "FormGroups";
-            Text = "FormGroups";
+            Text = "Список групп";
             Load += FormGroups_Load;
             ((System.ComponentModel.ISupportInitialize)dataGridViewGroups).EndInit();
             groupBox1.ResumeLayout(false);

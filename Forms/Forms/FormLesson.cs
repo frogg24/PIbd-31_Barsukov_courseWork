@@ -94,11 +94,14 @@ namespace Forms
                 // Проверка занятости аудитории
                 var lessons = await _client.GetFromJsonAsync<List<LessonViewModel>>($"api/Lesson/GetList?roomid={roomId}&day={_day}&time={_time}");
 
-                if (lessons[0].SubjectTitle != subjectTitle)
+                if (lessons.Count != 0)
                 {
-                    _logger.LogWarning("Аудитория {RoomId} уже занята в это время другим предметом", roomId);
-                    MessageBox.Show("Аудитория занята в это время", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                    return;
+                    if (lessons[0].SubjectTitle != subjectTitle)
+                    {
+                        _logger.LogWarning("Аудитория {RoomId} уже занята в это время другим предметом", roomId);
+                        MessageBox.Show("Аудитория занята в это время", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                        return;
+                    }
                 }
 
                 LessonBindingModel newLesson = new LessonBindingModel()

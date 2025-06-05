@@ -88,7 +88,7 @@
             Controls.Add(label1);
             Controls.Add(monthCalendarStart);
             Name = "FormRepair";
-            Text = "FormRepair";
+            Text = "Ремонт";
             ResumeLayout(false);
             PerformLayout();
         }

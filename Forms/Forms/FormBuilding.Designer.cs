@@ -70,7 +70,7 @@
             Controls.Add(labelNumber);
             Controls.Add(buttonSave);
             Name = "FormBuilding";
-            Text = "Form1";
+            Text = "Создание корпуса";
             Load += FormBuilding_Load;
             ((System.ComponentModel.ISupportInitialize)numberText).EndInit();
             ResumeLayout(false);

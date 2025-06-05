@@ -135,7 +135,7 @@
             Controls.Add(dataGridViewSubjects);
             MinimumSize = new Size(500, 574);
             Name = "FormSubjects";
-            Text = "FormSubjects";
+            Text = "Список аудиторий\\";
             Load += FormSubjects_Load;
             ((System.ComponentModel.ISupportInitialize)dataGridViewSubjects).EndInit();
             ResumeLayout(false);

@@ -154,7 +154,7 @@
             Controls.Add(label1);
             Controls.Add(comboBoxGroup);
             Name = "FormTimeTable";
-            Text = "FormTimeTable";
+            Text = "Расписание";
             WindowState = FormWindowState.Maximized;
             Load += FormTimeTable_Load;
             panel1.ResumeLayout(false);

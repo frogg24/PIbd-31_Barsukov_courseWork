@@ -252,7 +252,7 @@
             Controls.Add(textBoxSearch);
             Controls.Add(dataGridViewRooms);
             Name = "FormRooms";
-            Text = "FormRooms";
+            Text = "Список аудиторий";
             Load += FormRooms_Load;
             ((System.ComponentModel.ISupportInitialize)dataGridViewRooms).EndInit();
             groupBox1.ResumeLayout(false);

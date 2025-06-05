@@ -90,7 +90,7 @@
             Controls.Add(labelBuilding);
             Controls.Add(labelName);
             Name = "FormRoomTechnic";
-            Text = "FormRoomTechnic";
+            Text = "Привязка техники";
             Load += FormRoomTechnic_Load;
             ((System.ComponentModel.ISupportInitialize)numericUpDownQ).EndInit();
             ResumeLayout(false);

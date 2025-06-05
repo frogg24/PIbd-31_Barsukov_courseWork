@@ -127,7 +127,7 @@
             Controls.Add(buttonTechnics);
             Controls.Add(buttonBuildings);
             Name = "FormMain";
-            Text = "FormMain";
+            Text = "Главная";
             ResumeLayout(false);
         }
 

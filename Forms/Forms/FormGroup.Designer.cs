@@ -91,7 +91,7 @@
             Controls.Add(labelName);
             Controls.Add(textName);
             Name = "FormGroup";
-            Text = "FormGroup";
+            Text = "Создание группы";
             Load += FormGroup_Load;
             ResumeLayout(false);
             PerformLayout();

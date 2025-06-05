@@ -69,7 +69,7 @@
             Controls.Add(labelTechnic);
             Controls.Add(textName);
             Name = "FormTechnic";
-            Text = "FormTechnic";
+            Text = "Создание техники";
             Load += FormTechnic_Load;
             ResumeLayout(false);
             PerformLayout();

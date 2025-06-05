@@ -135,7 +135,7 @@
             Controls.Add(dataGridViewDepartments);
             MinimumSize = new Size(500, 574);
             Name = "FormDepartments";
-            Text = "FormDepartments";
+            Text = "Список кафедр";
             Load += FormDepartments_Load;
             ((System.ComponentModel.ISupportInitialize)dataGridViewDepartments).EndInit();
             ResumeLayout(false);

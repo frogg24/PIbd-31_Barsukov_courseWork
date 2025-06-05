@@ -135,7 +135,7 @@
             Controls.Add(dataGridViewTechnics);
             MinimumSize = new Size(500, 574);
             Name = "FormTechnics";
-            Text = "FormTechnics";
+            Text = "Список техники";
             Load += FormTechnics_Load;
             ((System.ComponentModel.ISupportInitialize)dataGridViewTechnics).EndInit();
             ResumeLayout(false);

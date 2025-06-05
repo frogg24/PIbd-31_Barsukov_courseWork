@@ -135,7 +135,7 @@
             Controls.Add(dataGridViewBuildings);
             MinimumSize = new Size(500, 497);
             Name = "FormBuildings";
-            Text = "FormBuildings";
+            Text = "Список корпусов";
             Load += FormBuildings_Load;
             ((System.ComponentModel.ISupportInitialize)dataGridViewBuildings).EndInit();
             ResumeLayout(false);

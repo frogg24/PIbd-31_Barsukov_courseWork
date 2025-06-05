@@ -96,7 +96,7 @@
             Controls.Add(label1);
             Controls.Add(comboBoxRoom);
             Name = "FormLesson";
-            Text = "FormLesson";
+            Text = "Создание кафедры";
             Load += FormLesson_Load;
             ResumeLayout(false);
             PerformLayout();

@@ -92,7 +92,7 @@
             Controls.Add(labelBuilding);
             Controls.Add(labelName);
             Name = "FormRoom";
-            Text = "FormRoom";
+            Text = "Создание аудитории";
             Load += FormRoom_Load;
             ((System.ComponentModel.ISupportInitialize)textName).EndInit();
             ResumeLayout(false);

@@ -76,7 +76,7 @@
             Controls.Add(buttonOK);
             Controls.Add(dataGridViewSigns);
             Name = "FormSigns";
-            Text = "FormSigns";
+            Text = "Задание подписей";
             ((System.ComponentModel.ISupportInitialize)dataGridViewSigns).EndInit();
             ResumeLayout(false);
         }

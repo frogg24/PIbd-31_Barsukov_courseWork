@@ -98,7 +98,7 @@
             Controls.Add(dataGridViewTec);
             Controls.Add(labelName);
             Name = "FormCard";
-            Text = "FormCard";
+            Text = "Карточка аудитории";
             Load += FormCard_Load;
             ((System.ComponentModel.ISupportInitialize)dataGridViewTec).EndInit();
             ((System.ComponentModel.ISupportInitialize)dataGridViewHistory).EndInit();

@@ -90,7 +90,7 @@
             Controls.Add(comboBoxFontStyle);
             Controls.Add(label1);
             Name = "FormPrintSettings";
-            Text = "FormPrintSettings";
+            Text = "Задание параметров отчетов";
             Load += FormPrintSettings_Load;
             ResumeLayout(false);
             PerformLayout();

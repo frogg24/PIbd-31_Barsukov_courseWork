@@ -67,7 +67,7 @@
             Controls.Add(labelNumber);
             Controls.Add(dataGridViewHistory);
             Name = "FormHistory";
-            Text = "FormHistory";
+            Text = "История аудитории";
             Load += FormHistory_Load;
             ((System.ComponentModel.ISupportInitialize)dataGridViewHistory).EndInit();
             ResumeLayout(false);

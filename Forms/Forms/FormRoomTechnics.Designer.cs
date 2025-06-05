@@ -92,7 +92,7 @@
             Controls.Add(buttonAdd);
             Controls.Add(dataGridView);
             Name = "FormRoomTechnics";
-            Text = "FormRoomTechnics";
+            Text = "Техника аудитории";
             Load += FormRoomTechnics_Load;
             ((System.ComponentModel.ISupportInitialize)dataGridView).EndInit();
             ResumeLayout(false);

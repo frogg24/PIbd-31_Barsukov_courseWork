@@ -69,7 +69,7 @@
             Controls.Add(buttonSave);
             Controls.Add(labelDepartment);
             Name = "FormSubject";
-            Text = "FormSubject";
+            Text = "Создание дисциплины";
             Load += FormSubject_Load;
             ResumeLayout(false);
             PerformLayout();
