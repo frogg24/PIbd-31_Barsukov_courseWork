@@ -15,6 +15,8 @@ namespace Contracts.Other
         public DateTime date { get; set; }
         public int Type { get; set; }
         public DateTime? dateEnd { get; set; }
+        public string? FontStyle { get; set; }
+        public string? FontSize { get; set; }
     }
 
     public class SignatureDto

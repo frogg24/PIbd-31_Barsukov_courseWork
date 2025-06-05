@@ -3,6 +3,7 @@ using Contracts.BindingModels;
 using Contracts.BusinesLogicContracts;
 using Contracts.Other;
 using Contracts.ViewModels;
+using Database.Models;
 using DesctopSheduleManager.Utilities;
 using Microsoft.Extensions.Logging;
 using System;
@@ -486,9 +487,23 @@ namespace Forms
 
         private async void CreateDoc(int Id, int num, int bId, int type, DateTime? dateEnd = null)
         {
+
             try
             {
                 _logger.LogInformation("Создание документа для аудитории {RoomNumber}-{BuildingNumber} (Тип: {DocType})", num, bId, type);
+
+                string selectedFontStyle = "none";
+                string selectedFontSize = "none";
+                var service1 = Program.ServiceProvider?.GetService(typeof(FormPrintSettings));
+                if (service1 is FormPrintSettings form1)
+                {
+                    if (form1.ShowDialog() == DialogResult.OK)
+                    {
+                        selectedFontStyle = form1.SelectedFontStyle;
+                        selectedFontSize = form1.SelectedFontSize;
+                        LoadData();
+                    }
+                }
 
                 List<string> positions = new();
                 List<string> names = new();
@@ -511,6 +526,8 @@ namespace Forms
                     date = DateTime.Now,
                     Type = type,
                     dateEnd = dateEnd,
+                    FontStyle = selectedFontStyle,
+                    FontSize = selectedFontSize,
                 };
 
                 for (int i = 0; i < positions.Count; i++)

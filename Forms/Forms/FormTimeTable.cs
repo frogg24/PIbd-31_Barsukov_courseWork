@@ -210,6 +210,16 @@ namespace Forms
         {
             try
             {
+                //string selectedFontStyle = "none";
+                //var service1 = Program.ServiceProvider?.GetService(typeof(FormPrintSettings));
+                //if (service1 is FormPrintSettings form1)
+                //{
+                //    if (form1.ShowDialog() == DialogResult.OK)
+                //    {
+                //        selectedFontStyle = form1.SelectedFontStyle;
+                //    }
+                //}
+
                 _logger.LogInformation("Генерация аналитического отчета");
                 var response = await _client.GetAsync("api/Report/CreateAnal");
 

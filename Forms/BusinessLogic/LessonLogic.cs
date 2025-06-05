@@ -135,19 +135,19 @@ namespace BusinessLogic
                 model.RoomId, model.Day, model.Time);
 
             // Проверка наложения занятий
-            var existingLesson = _lessonStorage.GetFilteredList(new LessonSearchModel
-            {
-                RoomId = model.RoomId,
-                Day = model.Day,
-                Time = model.Time
-            }).Result.FirstOrDefault(x => x.Id != model.Id);
+            //var existingLesson = _lessonStorage.GetFilteredList(new LessonSearchModel
+            //{
+            //    RoomId = model.RoomId,
+            //    Day = model.Day,
+            //    Time = model.Time
+            //}).Result.FirstOrDefault(x => x.Id != model.Id);
 
-            if (existingLesson != null)
-            {
-                _logger.LogError("Конфликт занятий: аудитория {RoomId} уже занята в {Day} на паре {Time} занятием ID={ExistingId}", model.RoomId, model.Day, model.Time, existingLesson.Id);
-                throw new InvalidOperationException($"Аудитория {model.RoomId} уже занята в {model.Day} на паре {model.Time}"
-                );
-            }
+            //if (existingLesson != null)
+            //{
+            //    _logger.LogError("Конфликт занятий: аудитория {RoomId} уже занята в {Day} на паре {Time} занятием ID={ExistingId}", model.RoomId, model.Day, model.Time, existingLesson.Id);
+            //    throw new InvalidOperationException($"Аудитория {model.RoomId} уже занята в {model.Day} на паре {model.Time}"
+            //    );
+            //}
         }
     }
 }

@@ -14,5 +14,7 @@ namespace Contracts.Other
         public int BuildingNumber { get; set; }
         public List<RoomTechnicViewModel> RoomTechnics { get; set; } = new();
         public List<HistoryViewModel> Histories { get; set; } = new();
+        public string FontStyle { get; set; }
+        public string FontSize { get; set; }
     }
 }

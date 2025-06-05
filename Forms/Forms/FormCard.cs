@@ -1,5 +1,6 @@
 ﻿using Contracts.Other;
 using Contracts.ViewModels;
+using Database.Models;
 using DesctopSheduleManager.Utilities;
 using Microsoft.Extensions.Logging;
 using System;
@@ -79,6 +80,7 @@ namespace Forms
                     dataGridViewHistory.Columns["StartDate"].Visible = false;
                     dataGridViewHistory.Columns["EndDate"].Visible = false;
 
+
                     dataGridViewHistory.Columns.Add(new DataGridViewTextBoxColumn
                     {
                         Name = "DateRange",
@@ -139,15 +141,29 @@ namespace Forms
             {
                 _logger.LogInformation("Начало процесса генерации отчета для аудитории {BuildingNumber}-{RoomNumber}", _buildNumber, _roomNumber);
 
+                string selectedFontStyle = "none";
+                string selectedFontSize = "none";
+                var service1 = Program.ServiceProvider?.GetService(typeof(FormPrintSettings));
+                if (service1 is FormPrintSettings form1)
+                {
+                    if (form1.ShowDialog() == DialogResult.OK)
+                    {
+                        selectedFontStyle = form1.SelectedFontStyle;
+                        selectedFontSize = form1.SelectedFontSize;
+                    }
+                }
+
                 var rep = new RoomCard()
                 {
                     RoomId = _roomId,
                     RoomNumber = _roomNumber,
                     BuildingNumber = _buildNumber,
-                    RoomTechnics = _technic,
+                    RoomTechnics = _technic ?? new List<RoomTechnicViewModel>(),
                     Histories = _histories.Count >= 10 ?
-                        _histories.GetRange(_histories.Count - 11, 10) :
-                        _histories
+                        _histories.GetRange(_histories.Count - 10, 10) :
+                        _histories,
+                    FontStyle = selectedFontStyle,
+                    FontSize = selectedFontSize,
                 };
 
                 _logger.LogInformation("Отправка запроса на генерацию отчета (Техника: {TechnicCount}, История: {HistoryCount})", rep.RoomTechnics?.Count ?? 0, rep.Histories?.Count ?? 0);
@@ -179,6 +195,9 @@ namespace Forms
                             _logger.LogInformation("Сохранение отчета отменено пользователем");
                         }
                     }
+
+                    DialogResult = DialogResult.OK;
+                    Close();
                 }
                 else
                 {

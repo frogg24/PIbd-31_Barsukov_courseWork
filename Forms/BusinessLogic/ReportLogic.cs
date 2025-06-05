@@ -41,9 +41,21 @@ namespace BusinessLogic
             page.Size = PdfSharp.PageSize.A4;
 
             // Настройки шрифтов
-            XFont titleFont = new XFont("Arial", 14);
-            XFont regularFont = new XFont("Arial", 12);
-            XFont boldFont = new XFont("Arial", 12, XFontStyleEx.Bold);
+            XFont titleFont = new XFont(model.FontStyle, 14);
+            XFont regularFont = new XFont(model.FontStyle, 12);
+            XFont boldFont = new XFont(model.FontStyle, 12, XFontStyleEx.Bold);
+            if (model.FontStyle == "none")
+            {
+                titleFont = new XFont("Arial", 14);
+                regularFont = new XFont("Arial", 12);
+                boldFont = new XFont("Arial", 12, XFontStyleEx.Bold);
+            }
+            if (model.FontSize == "small")
+            {
+                titleFont = new XFont("Arial", 12);
+                regularFont = new XFont("Arial", 10);
+                boldFont = new XFont("Arial", 10, XFontStyleEx.Bold);
+            }
 
             // Создаем графический контекст
             using var gfx = XGraphics.FromPdfPage(page);
@@ -55,12 +67,21 @@ namespace BusinessLogic
             double yPosition = marginTop;
             double contentWidth = page.Width - marginLeft;
 
+            if (model.FontStyle == "Vernada")
+            {
+                lineSpacing += 5;
+            }
+
             tf.Alignment = XParagraphAlignment.Right;
             tf.DrawString(
                 $"УТВЕРЖДАЮ\nИ. о. ректора УлГТУ\n_____________________\n«___» ____________ 20__г.",
                 regularFont, XBrushes.Black, new XRect(marginLeft, yPosition, contentWidth - 10, page.Height));
 
             yPosition += lineSpacing * 3;
+            if (model.FontStyle == "Vernada")
+            {
+                yPosition += 20;
+            }
 
             if (model.Type == 1)
             {
@@ -69,7 +90,7 @@ namespace BusinessLogic
                     $"АКТ\nприемки в эксплуатацию аудитории №{model.RoomNumber}, уч. корпуса {model.BuildingNumber}",
                     titleFont, XBrushes.Black, new XRect(marginLeft, yPosition, contentWidth, page.Height));
 
-                yPosition += lineSpacing * 2;
+                yPosition += lineSpacing * 3;
 
                 tf.Alignment = XParagraphAlignment.Left;
                 tf.DrawString(
@@ -185,8 +206,21 @@ namespace BusinessLogic
             using (var titleGfx = XGraphics.FromPdfPage(titlePage))
             {
                 // Шрифты
-                XFont mainFont = new XFont("Arial", 18, XFontStyleEx.Bold);
-                XFont secondaryFont = new XFont("Arial", 14);
+                int size = 0;
+                
+                XFont mainFont = new XFont(model.FontStyle, 18, XFontStyleEx.Bold);
+                XFont secondaryFont = new XFont(model.FontStyle, 14);
+                if (model.FontSize == "small")
+                {
+                    mainFont = new XFont(model.FontStyle, 16, XFontStyleEx.Bold);
+                    mainFont = new XFont(model.FontStyle, 12);
+                }
+
+                if (model.FontStyle == "none")
+                {
+                    mainFont = new XFont("Arial", 18, XFontStyleEx.Bold);
+                    secondaryFont = new XFont("Arial", 14);
+                }
 
                 // Центральные координаты
                 double centerX = titlePage.Width / 2;
@@ -217,10 +251,41 @@ namespace BusinessLogic
             using (var gfx = XGraphics.FromPdfPage(contentPage))
             {
                 // Настройки шрифтов
-                XFont titleFont = new XFont("Arial", 14, XFontStyleEx.Bold);
-                XFont sectionFont = new XFont("Arial", 12, XFontStyleEx.Bold);
-                XFont regularFont = new XFont("Arial", 12);
-                XFont boldFont = new XFont("Arial", 12, XFontStyleEx.Bold);
+                XFont titleFont = new XFont(model.FontStyle, 14, XFontStyleEx.Bold);
+                XFont sectionFont = new XFont(model.FontStyle, 12, XFontStyleEx.Bold);
+                XFont regularFont = new XFont(model.FontStyle, 12);
+                XFont boldFont = new XFont(model.FontStyle, 12, XFontStyleEx.Bold);
+
+                if (model.FontStyle == "none")
+                {
+                    titleFont = new XFont("Arial", 14, XFontStyleEx.Bold);
+                    sectionFont = new XFont("Arial", 12, XFontStyleEx.Bold);
+                    regularFont = new XFont("Arial", 12);
+                    titleFont = new XFont("Arial", 12, XFontStyleEx.Bold);
+                }
+                if (model.FontStyle == "Verdana")
+                {
+                    titleFont = new XFont("Verdana", 12, XFontStyleEx.Bold);
+                    sectionFont = new XFont("Verdana", 10, XFontStyleEx.Bold);
+                    regularFont = new XFont("Verdana", 10);
+                    titleFont = new XFont("Verdana", 10, XFontStyleEx.Bold);
+                }
+
+                if (model.FontSize == "small")
+                {
+                    titleFont = new XFont(model.FontStyle, 12, XFontStyleEx.Bold);
+                    sectionFont = new XFont(model.FontStyle, 10, XFontStyleEx.Bold);
+                    regularFont = new XFont(model.FontStyle, 10);
+                    titleFont = new XFont(model.FontStyle, 10, XFontStyleEx.Bold);
+
+                    if (model.FontStyle == "Verdana")
+                    {
+                        titleFont = new XFont("Verdana", 10, XFontStyleEx.Bold);
+                        sectionFont = new XFont("Verdana", 8, XFontStyleEx.Bold);
+                        regularFont = new XFont("Verdana", 8);
+                        titleFont = new XFont("Verdana", 8, XFontStyleEx.Bold);
+                    }
+                }
 
                 double marginLeft = 20;
                 double marginTop = 50;
@@ -369,15 +434,29 @@ namespace BusinessLogic
 
             List<string> res = new();
 
-            foreach (var r in rooms)
+            var lessons = await _lessonStorage.GetFullList();
+
+            var uniqueTimeSlots = lessons
+                .GroupBy(l => new { l.Day, l.Time, l.RoomId })
+                .Select(g => g.First())
+                .ToList();
+
+            // Группируем уникальные временные слоты по аудиториям
+            var roomUsage = uniqueTimeSlots
+                .GroupBy(slot => slot.RoomId) // Группируем по ID аудитории
+                .Select(g => new
+                {
+                    RoomNumber = g.First().RoomNumber, // Берем номер аудитории из первого элемента группы
+                    Count = g.Count() // Количество уроков в этой аудитории
+                })
+                .ToList();
+
+            foreach (var item in roomUsage)
             {
-                var lessons = await _lessonStorage.GetFilteredList(new LessonSearchModel() { RoomId = r.Id });
-                int count = lessons.Count;
-
-                float result = ((float)count)/48f*100f;
-
-                res.Add($"{r.BuildingNumber}-{r.Number}: {result}%");
+                float result = ((float)item.Count)/48f*100f;
+                res.Add($"Аудитория {item.RoomNumber}: {result}% времени занята");
             }
+
 
             var yPosition = 50; // Начальная позиция по Y (от верхнего края)
             const int lineHeight = 20; // Высота строки
