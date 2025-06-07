@@ -36,6 +36,7 @@
             buttonSearch = new Button();
             textBoxSearch = new TextBox();
             dataGridViewDepartments = new DataGridView();
+            buttonReset = new Button();
             ((System.ComponentModel.ISupportInitialize)dataGridViewDepartments).BeginInit();
             SuspendLayout();
             // 
@@ -120,11 +121,22 @@
             dataGridViewDepartments.Size = new Size(776, 450);
             dataGridViewDepartments.TabIndex = 16;
             // 
+            // buttonReset
+            // 
+            buttonReset.Location = new Point(240, 12);
+            buttonReset.Name = "buttonReset";
+            buttonReset.Size = new Size(22, 29);
+            buttonReset.TabIndex = 24;
+            buttonReset.Text = "X";
+            buttonReset.UseVisualStyleBackColor = true;
+            buttonReset.Click += buttonReset_Click;
+            // 
             // FormDepartments
             // 
             AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(800, 527);
+            Controls.Add(buttonReset);
             Controls.Add(labelSortType);
             Controls.Add(buttonSort);
             Controls.Add(buttonDelete);
@@ -152,5 +164,6 @@
         private Button buttonSearch;
         private TextBox textBoxSearch;
         private DataGridView dataGridViewDepartments;
+        private Button buttonReset;
     }
 }

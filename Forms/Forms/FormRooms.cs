@@ -595,5 +595,25 @@ namespace Forms
                 _logger.LogWarning("Попытка открытия карточки без выбранной аудитории");
             }
         }
+
+        private void buttonReset_Click(object sender, EventArgs e)
+        {
+            _logger.LogInformation("Сброс поиска");
+            LoadData();
+        }
+
+        private void buttonResetFilter_Click(object sender, EventArgs e)
+        {
+            _logger.LogInformation("Сброс фильтра");
+            for (int i = 0; i < checkedListBoxBuilds.Items.Count; i++)
+            {
+                checkedListBoxBuilds.SetItemChecked(i, false);
+            }
+            for (int i = 0; i < checkedListBoxAva.Items.Count; i++)
+            {
+                checkedListBoxAva.SetItemChecked(i, false);
+            }
+            LoadData();
+        }
     }
 }

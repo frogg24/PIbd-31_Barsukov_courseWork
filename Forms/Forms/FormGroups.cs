@@ -170,7 +170,7 @@ namespace Forms
             {
                 var groups = await _client.GetFromJsonAsync<List<GroupViewModel>>($"api/Group/GetList?name={req}");
                 dataGridViewGroups.DataSource = groups;
-                _logger.LogInformation("Найдено {GroupCount} групп по запросу '{SearchQuery}'",  groups?.Count ?? 0, req);
+                _logger.LogInformation("Найдено {GroupCount} групп по запросу '{SearchQuery}'", groups?.Count ?? 0, req);
             }
             catch (Exception ex)
             {
@@ -213,6 +213,23 @@ namespace Forms
                 _logger.LogError(ex, "Ошибка при фильтрации групп по кафедрам");
                 MessageBox.Show("Произошла ошибка при фильтрации", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
+        }
+
+        private void buttonReset_Click(object sender, EventArgs e)
+        {
+            _logger.LogInformation("Сброс поиска");
+            textBoxSearch.Text = "";
+            LoadData();
+        }
+
+        private void buttonResetFilter_Click(object sender, EventArgs e)
+        {
+            _logger.LogInformation("Сброс фильтра");
+            for (int i = 0; i < checkedListBoxDeps.Items.Count; i++)
+            {
+                checkedListBoxDeps.SetItemChecked(i, false);
+            }
+            LoadData();
         }
     }
 }

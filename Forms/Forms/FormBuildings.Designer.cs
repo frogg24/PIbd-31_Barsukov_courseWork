@@ -36,6 +36,7 @@
             buttonDelete = new Button();
             buttonSort = new Button();
             labelSortType = new Label();
+            buttonReset = new Button();
             ((System.ComponentModel.ISupportInitialize)dataGridViewBuildings).BeginInit();
             SuspendLayout();
             // 
@@ -120,11 +121,22 @@
             labelSortType.TabIndex = 7;
             labelSortType.Text = "Нет сортировки";
             // 
+            // buttonReset
+            // 
+            buttonReset.Location = new Point(240, 12);
+            buttonReset.Name = "buttonReset";
+            buttonReset.Size = new Size(22, 29);
+            buttonReset.TabIndex = 8;
+            buttonReset.Text = "X";
+            buttonReset.UseVisualStyleBackColor = true;
+            buttonReset.Click += buttonReset_Click;
+            // 
             // FormBuildings
             // 
             AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(800, 527);
+            Controls.Add(buttonReset);
             Controls.Add(labelSortType);
             Controls.Add(buttonSort);
             Controls.Add(buttonDelete);
@@ -152,5 +164,6 @@
         private Button buttonDelete;
         private Button buttonSort;
         private Label labelSortType;
+        private Button buttonReset;
     }
 }

@@ -35,6 +35,7 @@
             textBoxSearch = new TextBox();
             dataGridViewRooms = new DataGridView();
             groupBox1 = new GroupBox();
+            buttonResetFilter = new Button();
             buttonFilter = new Button();
             checkedListBoxBuilds = new CheckedListBox();
             label2 = new Label();
@@ -46,6 +47,7 @@
             buttonHistory = new Button();
             buttonRepair = new Button();
             buttonCard = new Button();
+            buttonReset = new Button();
             ((System.ComponentModel.ISupportInitialize)dataGridViewRooms).BeginInit();
             groupBox1.SuspendLayout();
             SuspendLayout();
@@ -115,6 +117,7 @@
             // 
             // groupBox1
             // 
+            groupBox1.Controls.Add(buttonResetFilter);
             groupBox1.Controls.Add(buttonFilter);
             groupBox1.Controls.Add(checkedListBoxBuilds);
             groupBox1.Controls.Add(label2);
@@ -127,11 +130,21 @@
             groupBox1.TabIndex = 31;
             groupBox1.TabStop = false;
             // 
+            // buttonResetFilter
+            // 
+            buttonResetFilter.Location = new Point(272, 487);
+            buttonResetFilter.Name = "buttonResetFilter";
+            buttonResetFilter.Size = new Size(22, 28);
+            buttonResetFilter.TabIndex = 39;
+            buttonResetFilter.Text = "X";
+            buttonResetFilter.UseVisualStyleBackColor = true;
+            buttonResetFilter.Click += buttonResetFilter_Click;
+            // 
             // buttonFilter
             // 
             buttonFilter.Location = new Point(6, 486);
             buttonFilter.Name = "buttonFilter";
-            buttonFilter.Size = new Size(288, 29);
+            buttonFilter.Size = new Size(266, 29);
             buttonFilter.TabIndex = 4;
             buttonFilter.Text = "Применить";
             buttonFilter.UseVisualStyleBackColor = true;
@@ -233,11 +246,22 @@
             buttonCard.UseVisualStyleBackColor = true;
             buttonCard.Click += buttonCard_Click;
             // 
+            // buttonReset
+            // 
+            buttonReset.Location = new Point(240, 13);
+            buttonReset.Name = "buttonReset";
+            buttonReset.Size = new Size(22, 26);
+            buttonReset.TabIndex = 38;
+            buttonReset.Text = "X";
+            buttonReset.UseVisualStyleBackColor = true;
+            buttonReset.Click += buttonReset_Click;
+            // 
             // FormRooms
             // 
             AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(1100, 527);
+            Controls.Add(buttonReset);
             Controls.Add(buttonCard);
             Controls.Add(buttonRepair);
             Controls.Add(buttonHistory);
@@ -280,5 +304,7 @@
         private Button buttonHistory;
         private Button buttonRepair;
         private Button buttonCard;
+        private Button buttonResetFilter;
+        private Button buttonReset;
     }
 }

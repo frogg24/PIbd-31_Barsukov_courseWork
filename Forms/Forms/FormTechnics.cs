@@ -175,5 +175,11 @@ namespace Forms
             labelSortType.Text = _sortType % 2 == 0 ? "Сортировка по алфавиту" : "Нет сортировки";
             _sortType++;
         }
+
+        private void buttonReset_Click(object sender, EventArgs e)
+        {
+            _logger.LogInformation("Сброс поиска");
+            LoadData();
+        }
     }
 }

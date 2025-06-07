@@ -13,7 +13,7 @@ namespace Forms
         private readonly HttpClient _client;
         private readonly ILogger<FormBuildings> _logger;
         private int _sortType;
-        
+
         public FormBuildings(ILogger<FormBuildings> logger)
         {
             InitializeComponent();
@@ -112,7 +112,7 @@ namespace Forms
             {
                 int id = Convert.ToInt32(dataGridViewBuildings.SelectedRows[0].Cells["Id"].Value);
                 _logger.LogInformation("Открытие формы редактирования корпуса (ID: {BuildingId})", id);
-                
+
                 var service = Program.ServiceProvider?.GetService(typeof(FormBuilding));
                 if (service is FormBuilding form)
                 {
@@ -136,11 +136,11 @@ namespace Forms
             if (dataGridViewBuildings.SelectedRows.Count == 1)
             {
                 int id = Convert.ToInt32(dataGridViewBuildings.SelectedRows[0].Cells["Id"].Value);
-                
+
                 if (MessageBox.Show("Удалить запись?", "Вопрос", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
                 {
                     _logger.LogInformation("Попытка удаления корпуса (ID: {BuildingId})", id);
-                    
+
                     try
                     {
                         var response = await _client.DeleteAsync($"api/Building/DeleteBuilding/{id}");
@@ -175,7 +175,7 @@ namespace Forms
 
             var currentList = (List<BuildingViewModel>)dataGridViewBuildings.DataSource;
             string sortType = "";
-            
+
             if (_sortType%3 == 0)
             {
                 currentList = currentList.OrderBy(b => b.Number).ToList();
@@ -195,6 +195,13 @@ namespace Forms
             _logger.LogInformation("Сортировка списка корпусов: {SortType}", sortType);
             dataGridViewBuildings.DataSource = currentList;
             _sortType++;
+        }
+
+        private void buttonReset_Click(object sender, EventArgs e)
+        {
+            _logger.LogInformation("Сброс поиска");
+            textBoxSearch.Text = "";
+            LoadData();
         }
     }
 }

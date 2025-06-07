@@ -62,6 +62,7 @@
             // 
             // buttonRepair
             // 
+            buttonRepair.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
             buttonRepair.Location = new Point(18, 257);
             buttonRepair.Name = "buttonRepair";
             buttonRepair.Size = new Size(437, 49);
@@ -87,6 +88,8 @@
             Controls.Add(monthCalendarEnd);
             Controls.Add(label1);
             Controls.Add(monthCalendarStart);
+            MaximumSize = new Size(490, 365);
+            MinimumSize = new Size(490, 365);
             Name = "FormRepair";
             Text = "Ремонт";
             ResumeLayout(false);
