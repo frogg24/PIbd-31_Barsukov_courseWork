@@ -62,6 +62,7 @@ namespace Forms
             services.AddTransient<FormSigns>();
             services.AddTransient<FormCard>();
             services.AddTransient<FormPrintSettings>();
+            services.AddTransient<FormDateAv>();
 
             services.AddTransient<FormTimeTable>();
             services.AddTransient<FormLesson>();

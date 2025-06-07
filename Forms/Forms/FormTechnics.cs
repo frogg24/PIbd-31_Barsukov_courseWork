@@ -42,6 +42,7 @@ namespace Forms
                 {
                     dataGridViewTechnics.DataSource = technics;
                     dataGridViewTechnics.Columns["name"].AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
+                    dataGridViewTechnics.Columns["name"].Visible = false;
                     _logger.LogInformation("Загружено {TechnicCount} единиц техники", technics.Count);
                 }
                 else

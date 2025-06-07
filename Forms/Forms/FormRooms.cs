@@ -13,6 +13,7 @@ using System.IO;
 using System.Linq;
 using System.Net.Http.Json;
 using System.Windows.Forms;
+using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace Forms
 {
@@ -88,6 +89,7 @@ namespace Forms
                     dataGridViewRooms.Columns["available"].AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
                     dataGridViewRooms.Columns["available"].ReadOnly = true;
                     dataGridViewRooms.Columns["buildingid"].Visible = false;
+                    dataGridViewRooms.Columns["id"].Visible = false;
                     dataGridViewRooms.Columns["buildingnumber"].AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
 
                     RightColumn();
@@ -286,6 +288,17 @@ namespace Forms
                 return;
             }
 
+            //выбор даты
+            DateTime date = DateTime.Now;
+            var service1 = Program.ServiceProvider?.GetService(typeof(FormDateAv));
+            if (service1 is FormDateAv form1)
+            {
+                if (form1.ShowDialog() == DialogResult.OK)
+                {
+                    date = form1.date;
+                }
+            }
+
             try
             {
                 RoomBindingModel newRoom = new RoomBindingModel()
@@ -296,12 +309,24 @@ namespace Forms
                     BuildingId = bId
                 };
 
-                await _client.PutAsJsonAsync("api/Room/UpdateRoom", newRoom);
+                var response = await _client.PutAsJsonAsync("api/Room/UpdateRoom", newRoom);
+
+                if (response.IsSuccessStatusCode)
+                {
+                    HistoryBindingModel his = new HistoryBindingModel()
+                    {
+                        StartDate = date,
+                        Comment = $"Изменение записи об аудитории: {bN}-{num}, введена в эксплуатацию",
+                        RoomId = Id
+                    };
+                    await _client.PostAsJsonAsync("api/History/CreateHistory", his);
+                }
                 _logger.LogInformation("Аудитория {RoomNumber}-{BuildingNumber} (ID: {RoomId}) введена в эксплуатацию", num, bN, Id);
 
-                CreateDoc(Id, num, bN, 1);
+                CreateDoc(Id, num, bN, 1, date);
                 LoadData();
             }
+
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Ошибка при вводе аудитории в эксплуатацию");
@@ -325,6 +350,17 @@ namespace Forms
                 return;
             }
 
+            //выбор даты
+            DateTime date = DateTime.Now;
+            var service1 = Program.ServiceProvider?.GetService(typeof(FormDateAv));
+            if (service1 is FormDateAv form1)
+            {
+                if (form1.ShowDialog() == DialogResult.OK)
+                {
+                    date = form1.date;
+                }
+            }
+
             try
             {
                 RoomBindingModel newRoom = new RoomBindingModel()
@@ -335,10 +371,22 @@ namespace Forms
                     BuildingId = bId
                 };
 
-                await _client.PutAsJsonAsync("api/Room/UpdateRoom", newRoom);
+                var response = await _client.PutAsJsonAsync("api/Room/UpdateRoom", newRoom);
+
+                if (response.IsSuccessStatusCode)
+                {
+                    HistoryBindingModel his = new HistoryBindingModel()
+                    {
+                        StartDate = date,
+                        Comment = $"Изменение записи об аудитории: {bN}-{num}, выведена из эксплуатацию",
+                        RoomId = Id
+                    };
+                    await _client.PostAsJsonAsync("api/History/CreateHistory", his);
+                }
+
                 _logger.LogInformation("Аудитория {RoomNumber}-{BuildingNumber} (ID: {RoomId}) выведена из эксплуатации", num, bN, Id);
 
-                CreateDoc(Id, num, bN, 2);
+                CreateDoc(Id, num, bN, 2, date);
                 LoadData();
             }
             catch (Exception ex)
@@ -354,7 +402,7 @@ namespace Forms
             {
                 int roomId = Convert.ToInt32(dataGridViewRooms.SelectedRows[0].Cells["Id"].Value);
                 int roomNumber = Convert.ToInt32(dataGridViewRooms.SelectedRows[0].Cells["Number"].Value);
-                int buildNumber = Convert.ToInt32(dataGridViewRooms.SelectedRows[0].Cells["BuildingId"].Value);
+                int buildNumber = Convert.ToInt32(dataGridViewRooms.SelectedRows[0].Cells["BuildingNumber"].Value);
 
                 _logger.LogInformation("Открытие формы добавления техники в аудиторию {RoomNumber} (ID: {RoomId})", roomNumber, roomId);
 
@@ -383,7 +431,7 @@ namespace Forms
             {
                 int roomId = Convert.ToInt32(dataGridViewRooms.SelectedRows[0].Cells["Id"].Value);
                 int roomNumber = Convert.ToInt32(dataGridViewRooms.SelectedRows[0].Cells["Number"].Value);
-                int buildNumber = Convert.ToInt32(dataGridViewRooms.SelectedRows[0].Cells["BuildingId"].Value);
+                int buildNumber = Convert.ToInt32(dataGridViewRooms.SelectedRows[0].Cells["BuildingNumber"].Value);
 
                 _logger.LogInformation("Открытие истории аудитории {RoomNumber} (ID: {RoomId})", roomNumber, roomId);
 
@@ -462,7 +510,8 @@ namespace Forms
                 _logger.LogInformation("Открытие формы ремонта аудитории {RoomNumber}-{BuildingNumber}", num, bN);
 
                 var service = Program.ServiceProvider?.GetService(typeof(FormRepair));
-                DateTime? data = null;
+                DateTime? dataS = null;
+                DateTime? dataE = null;
                 if (service is FormRepair form)
                 {
                     form.roomId = Id;
@@ -470,13 +519,14 @@ namespace Forms
                     if (form.ShowDialog() == DialogResult.OK)
                     {
                         await _client.PutAsJsonAsync("api/Room/UpdateRoom", newRoom);
-                        data = form.d;
+                        dataS = form.dS;
+                        dataE = form.dE;
                         _logger.LogInformation("Ремонт аудитории {RoomNumber}-{BuildingNumber} (ID: {RoomId}) начат", num, bN, Id);
                         LoadData();
                     }
                 }
 
-                CreateDoc(Id, num, bN, 3, data);
+                CreateDoc(Id, num, bN, 3, dataS.Value ,dataE);
             }
             catch (Exception ex)
             {
@@ -485,7 +535,7 @@ namespace Forms
             }
         }
 
-        private async void CreateDoc(int Id, int num, int bId, int type, DateTime? dateEnd = null)
+        private async void CreateDoc(int Id, int num, int bId, int type, DateTime date, DateTime? dateEnd = null)
         {
 
             try
@@ -523,7 +573,7 @@ namespace Forms
                     RoomId = Id,
                     RoomNumber = num,
                     BuildingNumber = bId,
-                    date = DateTime.Now,
+                    date = date,
                     Type = type,
                     dateEnd = dateEnd,
                     FontStyle = selectedFontStyle,

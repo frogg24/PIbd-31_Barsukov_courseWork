@@ -46,6 +46,7 @@ namespace Forms
 
                     dataGridView.Columns["technicid"].Visible = false;
                     dataGridView.Columns["roomid"].Visible = false;
+                    dataGridView.Columns["id"].Visible = false;
                     dataGridView.Columns["quantity"].AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
                     dataGridView.Columns["technicname"].AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
                     dataGridView.Columns["roomnumber"].Visible = false;

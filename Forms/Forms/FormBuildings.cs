@@ -40,6 +40,7 @@ namespace Forms
                 {
                     dataGridViewBuildings.DataSource = buildings;
                     dataGridViewBuildings.Columns["number"].AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
+                    dataGridViewBuildings.Columns["id"].Visible = false;
                     _logger.LogInformation("Успешно загружено {BuildingCount} корпусов", buildings.Count);
                 }
                 else

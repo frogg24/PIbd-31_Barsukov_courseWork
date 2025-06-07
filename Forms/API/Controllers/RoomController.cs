@@ -64,13 +64,13 @@ namespace API.Controllers
             {
                 var result = await _roomLogic.Update(model);
 
-                HistoryBindingModel his = new HistoryBindingModel()
-                {
-                    StartDate = DateTime.Now,
-                    Comment = $"Изменение записи об аудитории: {model.Number}, {(model.Available ? "введена в эксплуатацию" : "выведена из эксплуатации")}",
-                    RoomId = model.Id
-                };
-                var result1 = await _historyLogic.Create(his);
+                //HistoryBindingModel his = new HistoryBindingModel()
+                //{
+                //    StartDate = DateTime.Now,
+                //    Comment = $"Изменение записи об аудитории: {model.Number}, {(model.Available ? "введена в эксплуатацию" : "выведена из эксплуатации")}",
+                //    RoomId = model.Id
+                //};
+                //var result1 = await _historyLogic.Create(his);
 
                 return Ok(result);
             }

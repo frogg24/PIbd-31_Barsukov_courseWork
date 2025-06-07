@@ -74,7 +74,7 @@ namespace BusinessLogic
 
             tf.Alignment = XParagraphAlignment.Right;
             tf.DrawString(
-                $"УТВЕРЖДАЮ\nИ. о. ректора УлГТУ\n_____________________\n«___» ____________ 20__г.",
+                $"УТВЕРЖДАЮ\nИ. о. ректора УлГТУ\n_____________________\n {model.date.Date.ToString("dd.MM.yyyy")}",
                 regularFont, XBrushes.Black, new XRect(marginLeft, yPosition, contentWidth - 10, page.Height));
 
             yPosition += lineSpacing * 3;

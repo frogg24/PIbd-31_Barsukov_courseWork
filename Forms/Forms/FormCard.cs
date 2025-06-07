@@ -59,6 +59,7 @@ namespace Forms
                     dataGridViewTec.Columns["quantity"].AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
                     dataGridViewTec.Columns["technicname"].AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
                     dataGridViewTec.Columns["roomnumber"].Visible = false;
+                    dataGridViewTec.Columns["id"].Visible = false;
                     dataGridViewTec.ClearSelection();
                     _logger.LogInformation("Загружено {TechnicCount} единиц техники для аудитории", roomTecs.Count);
                 }

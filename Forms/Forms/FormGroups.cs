@@ -54,6 +54,7 @@ namespace Forms
                     dataGridViewGroups.DataSource = groups;
                     dataGridViewGroups.Columns["name"].AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
                     dataGridViewGroups.Columns["departmentid"].Visible = false;
+                    dataGridViewGroups.Columns["id"].Visible = false;
                     dataGridViewGroups.Columns["departmentname"].AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
 
                     checkedListBoxDeps.Items.Clear();

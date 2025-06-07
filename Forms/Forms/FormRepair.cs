@@ -13,7 +13,8 @@ namespace Forms
         private readonly ILogger<FormRepair> _logger;
         private int _roomId;
         private int _roomNumber;
-        public DateTime d { get; set; }
+        public DateTime dS { get; set; }
+        public DateTime dE { get; set; }
 
         public int roomId { set { _roomId = value; } }
         public int roomNumber { set { _roomNumber = value; } }
@@ -30,9 +31,11 @@ namespace Forms
         {
             try
             {
-                d = monthCalendarEnd.SelectionStart;
                 DateTime startDate = monthCalendarStart.SelectionStart;
                 DateTime endDate = monthCalendarEnd.SelectionStart;
+
+                dS = startDate;
+                dE = endDate;
 
                 _logger.LogInformation("Начало создания записи о ремонте. Аудитория: {RoomNumber} (ID: {RoomId}), Период: {StartDate} - {EndDate}", _roomNumber, _roomId, startDate.ToShortDateString(), endDate.ToShortDateString());
 
@@ -41,7 +44,7 @@ namespace Forms
                     RoomId = _roomId,
                     StartDate = startDate,
                     EndDate = endDate,
-                    Comment = $"Ремонт в аудитории {_roomNumber}"
+                    Comment = $"Ремонт в аудитории {_roomNumber}; Аудитория выведена из эксплуатации"
                 };
 
                 var response = await _client.PostAsJsonAsync("api/History/CreateHistory", his);

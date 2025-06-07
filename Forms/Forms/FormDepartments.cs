@@ -48,6 +48,7 @@ namespace Forms
                 {
                     dataGridViewDepartments.DataSource = deps;
                     dataGridViewDepartments.Columns["name"].AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
+                    dataGridViewDepartments.Columns["id"].Visible = false;
                     _logger.LogInformation("Успешно загружено {DepartmentCount} кафедр", deps.Count);
                 }
                 else
