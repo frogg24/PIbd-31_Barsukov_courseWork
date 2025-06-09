@@ -37,6 +37,7 @@ namespace Forms
                     if (technics != null && technics.Count == 1)
                     {
                         textName.Text = technics[0].Name.ToString();
+                        richTextBox1.Text = technics[0].Description;
                         _logger.LogInformation("Данные техники загружены: {TechnicName}", technics[0].Name);
                     }
                     else
@@ -72,9 +73,12 @@ namespace Forms
 
                 TechnicBindingModel newTechnic = new TechnicBindingModel()
                 {
-                    Name = name
+                    Name = name,
                 };
-
+                if (richTextBox1.Text.Length > 0)
+                {
+                    newTechnic.Description = richTextBox1.Text;
+                }
                 if (_id.HasValue)
                 {
                     newTechnic.Id = _id.Value;

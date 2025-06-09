@@ -43,7 +43,7 @@ namespace Forms
                 {
                     dataGridViewSubjects.DataSource = subjects;
                     dataGridViewSubjects.Columns["title"].AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
-                    dataGridViewSubjects.Columns["title"].Visible = false;
+                    dataGridViewSubjects.Columns["id"].Visible = false;
                     _logger.LogInformation("Загружено {SubjectCount} предметов", subjects.Count);
                 }
                 else

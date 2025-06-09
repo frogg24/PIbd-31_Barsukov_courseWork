@@ -61,7 +61,8 @@ namespace Database.Models
             RoomId = RoomId,
             Quantity = Quantity,
             RoomNumber = Room.Number,
-            TechnicName = Technic.Name
+            TechnicName = Technic.Name,
+            Descriprion = Technic.Description
         };
     }
 }

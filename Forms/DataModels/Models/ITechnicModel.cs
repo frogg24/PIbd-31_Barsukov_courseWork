@@ -9,5 +9,6 @@ namespace DataModels.Models
     public interface ITechnicModel: IId
     {
         string Name { get; }
+        string? Description { get; }
     }
 }

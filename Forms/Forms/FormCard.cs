@@ -56,10 +56,21 @@ namespace Forms
                     dataGridViewTec.DataSource = roomTecs;
                     dataGridViewTec.Columns["technicid"].Visible = false;
                     dataGridViewTec.Columns["roomid"].Visible = false;
+                    dataGridViewTec.Columns["id"].Visible = false;
+
+
                     dataGridViewTec.Columns["quantity"].AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
                     dataGridViewTec.Columns["technicname"].AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
+                    dataGridViewTec.Columns["Descriprion"].AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
                     dataGridViewTec.Columns["roomnumber"].Visible = false;
-                    dataGridViewTec.Columns["id"].Visible = false;
+
+                    dataGridViewTec.Columns["technicname"].FillWeight = 30;
+                    dataGridViewTec.Columns["quantity"].FillWeight = 10;
+                    dataGridViewTec.Columns["Descriprion"].FillWeight = 60;
+
+                    dataGridViewTec.DefaultCellStyle.WrapMode = DataGridViewTriState.True;
+                    dataGridViewTec.AutoSizeRowsMode = DataGridViewAutoSizeRowsMode.AllCells;
+
                     dataGridViewTec.ClearSelection();
                     _logger.LogInformation("Загружено {TechnicCount} единиц техники для аудитории", roomTecs.Count);
                 }
@@ -160,9 +171,7 @@ namespace Forms
                     RoomNumber = _roomNumber,
                     BuildingNumber = _buildNumber,
                     RoomTechnics = _technic ?? new List<RoomTechnicViewModel>(),
-                    Histories = _histories.Count >= 10 ?
-                        _histories.GetRange(_histories.Count - 10, 10) :
-                        _histories,
+                    Histories = _histories,
                     FontStyle = selectedFontStyle,
                     FontSize = selectedFontSize,
                 };

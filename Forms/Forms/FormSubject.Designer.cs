@@ -56,6 +56,7 @@
             // 
             textName.Anchor = AnchorStyles.Left | AnchorStyles.Right;
             textName.Location = new Point(98, 6);
+            textName.MaxLength = 200;
             textName.Name = "textName";
             textName.Size = new Size(203, 27);
             textName.TabIndex = 9;

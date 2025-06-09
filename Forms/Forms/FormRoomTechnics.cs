@@ -49,7 +49,16 @@ namespace Forms
                     dataGridView.Columns["id"].Visible = false;
                     dataGridView.Columns["quantity"].AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
                     dataGridView.Columns["technicname"].AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
+                    dataGridView.Columns["Descriprion"].AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
                     dataGridView.Columns["roomnumber"].Visible = false;
+
+                    dataGridView.Columns["technicname"].FillWeight = 30;
+                    dataGridView.Columns["quantity"].FillWeight = 10;
+                    dataGridView.Columns["Descriprion"].FillWeight = 60;
+
+                    dataGridView.DefaultCellStyle.WrapMode = DataGridViewTriState.True;
+                    dataGridView.AutoSizeRowsMode = DataGridViewAutoSizeRowsMode.AllCells;
+
                     dataGridView.ClearSelection();
 
                     _logger.LogInformation("Загружено {TechnicCount} единиц техники", roomTecs.Count);

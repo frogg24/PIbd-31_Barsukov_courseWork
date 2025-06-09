@@ -89,8 +89,32 @@ namespace Forms
                     dataGridViewRooms.Columns["available"].AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
                     dataGridViewRooms.Columns["available"].ReadOnly = true;
                     dataGridViewRooms.Columns["buildingid"].Visible = false;
+
                     dataGridViewRooms.Columns["id"].Visible = false;
+                    dataGridViewRooms.Columns["Purpose"].Visible = false;
+                    dataGridViewRooms.Columns["Category"].Visible = false;
+                    dataGridViewRooms.Columns["TotalArea"].Visible = false;
+                    dataGridViewRooms.Columns["EquipmentArea"].Visible = false;
+                    dataGridViewRooms.Columns["NumberOfWorkstations"].Visible = false;
+                    dataGridViewRooms.Columns["MaximumLoad"].Visible = false;
+                    dataGridViewRooms.Columns["LightingType"].Visible = false;
+                    dataGridViewRooms.Columns["Illuminance"].Visible = false;
+                    dataGridViewRooms.Columns["VentilationSystem"].Visible = false;
+                    dataGridViewRooms.Columns["HeatingSystem"].Visible = false;
+                    dataGridViewRooms.Columns["TemperatureAndHumidity"].Visible = false;
+                    dataGridViewRooms.Columns["WaterSupplySystem"].Visible = false;
+                    dataGridViewRooms.Columns["SewageSystem"].Visible = false;
+                    dataGridViewRooms.Columns["CentralizedPipelines"].Visible = false;
+                    dataGridViewRooms.Columns["ElectricalProtectionSystem"].Visible = false;
+                    dataGridViewRooms.Columns["AlarmSystem"].Visible = false;
+                    dataGridViewRooms.Columns["ProtectiveEquipment"].Visible = false;
+                    dataGridViewRooms.Columns["FireExtinguishingSystem"].Visible = false;
+                    dataGridViewRooms.Columns["FirstAidKit"].Visible = false;
+                    dataGridViewRooms.Columns["DisplayString"].Visible = false;
+
                     dataGridViewRooms.Columns["buildingnumber"].AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
+
+
 
                     RightColumn();
 
@@ -136,12 +160,14 @@ namespace Forms
             if (dataGridViewRooms.SelectedRows.Count == 1)
             {
                 int id = Convert.ToInt32(dataGridViewRooms.SelectedRows[0].Cells["Id"].Value);
+                bool av = dataGridViewRooms.SelectedRows[0].Cells["availableString"].FormattedValue.ToString() == "В эксплуатации" ? true : false;
                 _logger.LogInformation("Открытие формы редактирования аудитории (ID: {RoomId})", id);
 
                 var service = Program.ServiceProvider?.GetService(typeof(FormRoom));
                 if (service is FormRoom form)
                 {
                     form.Id = id;
+                    form.av = av;
                     if (form.ShowDialog() == DialogResult.OK)
                     {
                         _logger.LogInformation("Аудитория (ID: {RoomId}) успешно обновлена", id);
@@ -306,7 +332,31 @@ namespace Forms
                     Id = Id,
                     Number = num,
                     Available = true,
-                    BuildingId = bId
+                    BuildingId = bId,
+
+                    Purpose = dataGridViewRooms.SelectedRows[0].Cells["Purpose"]?.Value?.ToString() ?? string.Empty,
+                    Category = dataGridViewRooms.SelectedRows[0].Cells["Category"]?.Value?.ToString() ?? string.Empty,
+
+                    TotalArea = dataGridViewRooms.SelectedRows[0].Cells["TotalArea"]?.Value is double totalArea ? totalArea : 0.0,
+                    EquipmentArea = dataGridViewRooms.SelectedRows[0].Cells["EquipmentArea"]?.Value is double equipmentArea ? equipmentArea : 0.0,
+                    NumberOfWorkstations = dataGridViewRooms.SelectedRows[0].Cells["NumberOfWorkstations"]?.Value is int numberOfWorkstations ? numberOfWorkstations : 0,
+                    MaximumLoad = dataGridViewRooms.SelectedRows[0].Cells["MaximumLoad"]?.Value is double maximumLoad ? maximumLoad : 0.0,
+
+                    LightingType = dataGridViewRooms.SelectedRows[0].Cells["VentilationSystem"]?.Value?.ToString() ?? string.Empty,
+
+                    Illuminance = dataGridViewRooms.SelectedRows[0].Cells["Illuminance"]?.Value is double illuminance ? illuminance : 0.0,
+
+                    VentilationSystem = dataGridViewRooms.SelectedRows[0].Cells["VentilationSystem"]?.Value?.ToString() ?? string.Empty,
+                    HeatingSystem = dataGridViewRooms.SelectedRows[0].Cells["HeatingSystem"]?.Value?.ToString() ?? string.Empty,
+                    TemperatureAndHumidity = dataGridViewRooms.SelectedRows[0].Cells["TemperatureAndHumidity"]?.Value?.ToString() ?? string.Empty,
+                    WaterSupplySystem = dataGridViewRooms.SelectedRows[0].Cells["WaterSupplySystem"]?.Value?.ToString() ?? string.Empty,
+                    SewageSystem = dataGridViewRooms.SelectedRows[0].Cells["SewageSystem"]?.Value?.ToString() ?? string.Empty,
+                    CentralizedPipelines = dataGridViewRooms.SelectedRows[0].Cells["CentralizedPipelines"]?.Value?.ToString() ?? string.Empty,
+                    ElectricalProtectionSystem = dataGridViewRooms.SelectedRows[0].Cells["ElectricalProtectionSystem"]?.Value?.ToString() ?? string.Empty,
+                    AlarmSystem = dataGridViewRooms.SelectedRows[0].Cells["AlarmSystem"]?.Value?.ToString() ?? string.Empty,
+                    ProtectiveEquipment = dataGridViewRooms.SelectedRows[0].Cells["ProtectiveEquipment"]?.Value?.ToString() ?? string.Empty,
+                    FireExtinguishingSystem = dataGridViewRooms.SelectedRows[0].Cells["FireExtinguishingSystem"]?.Value?.ToString() ?? string.Empty,
+                    FirstAidKit = dataGridViewRooms.SelectedRows[0].Cells["FirstAidKit"]?.Value?.ToString() ?? string.Empty,
                 };
 
                 var response = await _client.PutAsJsonAsync("api/Room/UpdateRoom", newRoom);
@@ -368,7 +418,31 @@ namespace Forms
                     Id = Id,
                     Number = num,
                     Available = false,
-                    BuildingId = bId
+                    BuildingId = bId,
+
+                    Purpose = dataGridViewRooms.SelectedRows[0].Cells["Purpose"]?.Value?.ToString() ?? string.Empty,
+                    Category = dataGridViewRooms.SelectedRows[0].Cells["Category"]?.Value?.ToString() ?? string.Empty,
+
+                    TotalArea = dataGridViewRooms.SelectedRows[0].Cells["TotalArea"]?.Value is double totalArea ? totalArea : 0.0,
+                    EquipmentArea = dataGridViewRooms.SelectedRows[0].Cells["EquipmentArea"]?.Value is double equipmentArea ? equipmentArea : 0.0,
+                    NumberOfWorkstations = dataGridViewRooms.SelectedRows[0].Cells["NumberOfWorkstations"]?.Value is int numberOfWorkstations ? numberOfWorkstations : 0,
+                    MaximumLoad = dataGridViewRooms.SelectedRows[0].Cells["MaximumLoad"]?.Value is double maximumLoad ? maximumLoad : 0.0,
+
+                    LightingType = dataGridViewRooms.SelectedRows[0].Cells["VentilationSystem"]?.Value?.ToString() ?? string.Empty,
+
+                    Illuminance = dataGridViewRooms.SelectedRows[0].Cells["Illuminance"]?.Value is double illuminance ? illuminance : 0.0,
+
+                    VentilationSystem = dataGridViewRooms.SelectedRows[0].Cells["VentilationSystem"]?.Value?.ToString() ?? string.Empty,
+                    HeatingSystem = dataGridViewRooms.SelectedRows[0].Cells["HeatingSystem"]?.Value?.ToString() ?? string.Empty,
+                    TemperatureAndHumidity = dataGridViewRooms.SelectedRows[0].Cells["TemperatureAndHumidity"]?.Value?.ToString() ?? string.Empty,
+                    WaterSupplySystem = dataGridViewRooms.SelectedRows[0].Cells["WaterSupplySystem"]?.Value?.ToString() ?? string.Empty,
+                    SewageSystem = dataGridViewRooms.SelectedRows[0].Cells["SewageSystem"]?.Value?.ToString() ?? string.Empty,
+                    CentralizedPipelines = dataGridViewRooms.SelectedRows[0].Cells["CentralizedPipelines"]?.Value?.ToString() ?? string.Empty,
+                    ElectricalProtectionSystem = dataGridViewRooms.SelectedRows[0].Cells["ElectricalProtectionSystem"]?.Value?.ToString() ?? string.Empty,
+                    AlarmSystem = dataGridViewRooms.SelectedRows[0].Cells["AlarmSystem"]?.Value?.ToString() ?? string.Empty,
+                    ProtectiveEquipment = dataGridViewRooms.SelectedRows[0].Cells["ProtectiveEquipment"]?.Value?.ToString() ?? string.Empty,
+                    FireExtinguishingSystem = dataGridViewRooms.SelectedRows[0].Cells["FireExtinguishingSystem"]?.Value?.ToString() ?? string.Empty,
+                    FirstAidKit = dataGridViewRooms.SelectedRows[0].Cells["FirstAidKit"]?.Value?.ToString() ?? string.Empty,
                 };
 
                 var response = await _client.PutAsJsonAsync("api/Room/UpdateRoom", newRoom);
@@ -504,7 +578,31 @@ namespace Forms
                     Id = Id,
                     Number = num,
                     Available = false,
-                    BuildingId = bId
+                    BuildingId = bId,
+
+                    Purpose = dataGridViewRooms.SelectedRows[0].Cells["Purpose"]?.Value?.ToString() ?? string.Empty,
+                    Category = dataGridViewRooms.SelectedRows[0].Cells["Category"]?.Value?.ToString() ?? string.Empty,
+
+                    TotalArea = dataGridViewRooms.SelectedRows[0].Cells["TotalArea"]?.Value is double totalArea ? totalArea : 0.0,
+                    EquipmentArea = dataGridViewRooms.SelectedRows[0].Cells["EquipmentArea"]?.Value is double equipmentArea ? equipmentArea : 0.0,
+                    NumberOfWorkstations = dataGridViewRooms.SelectedRows[0].Cells["NumberOfWorkstations"]?.Value is int numberOfWorkstations ? numberOfWorkstations : 0,
+                    MaximumLoad = dataGridViewRooms.SelectedRows[0].Cells["MaximumLoad"]?.Value is double maximumLoad ? maximumLoad : 0.0,
+
+                    LightingType = dataGridViewRooms.SelectedRows[0].Cells["VentilationSystem"]?.Value?.ToString() ?? string.Empty,
+
+                    Illuminance = dataGridViewRooms.SelectedRows[0].Cells["Illuminance"]?.Value is double illuminance ? illuminance : 0.0,
+
+                    VentilationSystem = dataGridViewRooms.SelectedRows[0].Cells["VentilationSystem"]?.Value?.ToString() ?? string.Empty,
+                    HeatingSystem = dataGridViewRooms.SelectedRows[0].Cells["HeatingSystem"]?.Value?.ToString() ?? string.Empty,
+                    TemperatureAndHumidity = dataGridViewRooms.SelectedRows[0].Cells["TemperatureAndHumidity"]?.Value?.ToString() ?? string.Empty,
+                    WaterSupplySystem = dataGridViewRooms.SelectedRows[0].Cells["WaterSupplySystem"]?.Value?.ToString() ?? string.Empty,
+                    SewageSystem = dataGridViewRooms.SelectedRows[0].Cells["SewageSystem"]?.Value?.ToString() ?? string.Empty,
+                    CentralizedPipelines = dataGridViewRooms.SelectedRows[0].Cells["CentralizedPipelines"]?.Value?.ToString() ?? string.Empty,
+                    ElectricalProtectionSystem = dataGridViewRooms.SelectedRows[0].Cells["ElectricalProtectionSystem"]?.Value?.ToString() ?? string.Empty,
+                    AlarmSystem = dataGridViewRooms.SelectedRows[0].Cells["AlarmSystem"]?.Value?.ToString() ?? string.Empty,
+                    ProtectiveEquipment = dataGridViewRooms.SelectedRows[0].Cells["ProtectiveEquipment"]?.Value?.ToString() ?? string.Empty,
+                    FireExtinguishingSystem = dataGridViewRooms.SelectedRows[0].Cells["FireExtinguishingSystem"]?.Value?.ToString() ?? string.Empty,
+                    FirstAidKit = dataGridViewRooms.SelectedRows[0].Cells["FirstAidKit"]?.Value?.ToString() ?? string.Empty,
                 };
 
                 _logger.LogInformation("Открытие формы ремонта аудитории {RoomNumber}-{BuildingNumber}", num, bN);
@@ -624,7 +722,7 @@ namespace Forms
             {
                 int roomId = Convert.ToInt32(dataGridViewRooms.SelectedRows[0].Cells["Id"].Value);
                 int roomNumber = Convert.ToInt32(dataGridViewRooms.SelectedRows[0].Cells["Number"].Value);
-                int buildNumber = Convert.ToInt32(dataGridViewRooms.SelectedRows[0].Cells["BuildingId"].Value);
+                int buildNumber = Convert.ToInt32(dataGridViewRooms.SelectedRows[0].Cells["BuildingNumber"].Value);
 
                 _logger.LogInformation("Открытие карточки аудитории {RoomNumber}-{BuildingNumber}", roomNumber, buildNumber);
 

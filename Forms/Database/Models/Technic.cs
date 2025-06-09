@@ -17,6 +17,7 @@ namespace Database.Models
 
         [Required]
         public string Name { get; private set; } = string.Empty;
+        public string? Description { get; private set; } = null;
 
         [ForeignKey("TechnicId")]
         public virtual List<RoomTechnic> RoomTechnics { get; set; } = new();
@@ -28,7 +29,8 @@ namespace Database.Models
             return new Technic()
             {
                 Id = model.Id,
-                Name = model.Name
+                Name = model.Name,
+                Description = model.Description,
             };
         }
 
@@ -37,12 +39,14 @@ namespace Database.Models
             if (model == null) return;
 
             Name = model.Name;
+            Description = model.Description;
         }
 
         public TechnicViewModel GetViewModel => new()
         {
             Id = Id,
-            Name = Name
+            Name = Name,
+            Description = Description,
         };
     }
 }

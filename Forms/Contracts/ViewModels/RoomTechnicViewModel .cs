@@ -26,5 +26,8 @@ namespace Contracts.ViewModels
 
         [DisplayName("Названия техники")]
         public string TechnicName { get; set; } = string.Empty;
+        
+        [DisplayName("Описание техники")]
+        public string? Descriprion { get; set; } = string.Empty;
     }
 }

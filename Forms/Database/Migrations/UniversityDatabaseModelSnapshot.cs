@@ -165,14 +165,71 @@ namespace Database.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
+                    b.Property<string>("AlarmSystem")
+                        .HasColumnType("text");
+
                     b.Property<bool>("Available")
                         .HasColumnType("boolean");
 
                     b.Property<int>("BuildingId")
                         .HasColumnType("integer");
 
+                    b.Property<string>("Category")
+                        .HasColumnType("text");
+
+                    b.Property<string>("CentralizedPipelines")
+                        .HasColumnType("text");
+
+                    b.Property<string>("ElectricalProtectionSystem")
+                        .HasColumnType("text");
+
+                    b.Property<double?>("EquipmentArea")
+                        .HasColumnType("double precision");
+
+                    b.Property<string>("FireExtinguishingSystem")
+                        .HasColumnType("text");
+
+                    b.Property<string>("FirstAidKit")
+                        .HasColumnType("text");
+
+                    b.Property<string>("HeatingSystem")
+                        .HasColumnType("text");
+
+                    b.Property<double?>("Illuminance")
+                        .HasColumnType("double precision");
+
+                    b.Property<string>("LightingType")
+                        .HasColumnType("text");
+
+                    b.Property<double?>("MaximumLoad")
+                        .HasColumnType("double precision");
+
                     b.Property<int>("Number")
                         .HasColumnType("integer");
+
+                    b.Property<int?>("NumberOfWorkstations")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("ProtectiveEquipment")
+                        .HasColumnType("text");
+
+                    b.Property<string>("Purpose")
+                        .HasColumnType("text");
+
+                    b.Property<string>("SewageSystem")
+                        .HasColumnType("text");
+
+                    b.Property<string>("TemperatureAndHumidity")
+                        .HasColumnType("text");
+
+                    b.Property<double?>("TotalArea")
+                        .HasColumnType("double precision");
+
+                    b.Property<string>("VentilationSystem")
+                        .HasColumnType("text");
+
+                    b.Property<string>("WaterSupplySystem")
+                        .HasColumnType("text");
 
                     b.HasKey("Id");
 
@@ -231,6 +288,9 @@ namespace Database.Migrations
                         .HasColumnType("integer");
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Description")
+                        .HasColumnType("text");
 
                     b.Property<string>("Name")
                         .IsRequired()

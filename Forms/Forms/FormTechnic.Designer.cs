@@ -31,12 +31,15 @@
             textName = new TextBox();
             labelTechnic = new Label();
             buttonSave = new Button();
+            label1 = new Label();
+            richTextBox1 = new RichTextBox();
             SuspendLayout();
             // 
             // textName
             // 
             textName.Anchor = AnchorStyles.Left | AnchorStyles.Right;
             textName.Location = new Point(137, 16);
+            textName.MaxLength = 200;
             textName.Name = "textName";
             textName.Size = new Size(164, 27);
             textName.TabIndex = 0;
@@ -52,7 +55,7 @@
             // 
             // buttonSave
             // 
-            buttonSave.Location = new Point(12, 51);
+            buttonSave.Location = new Point(12, 227);
             buttonSave.Name = "buttonSave";
             buttonSave.Size = new Size(289, 29);
             buttonSave.TabIndex = 2;
@@ -60,11 +63,30 @@
             buttonSave.UseVisualStyleBackColor = true;
             buttonSave.Click += buttonSave_Click;
             // 
+            // label1
+            // 
+            label1.AutoSize = true;
+            label1.Location = new Point(12, 65);
+            label1.Name = "label1";
+            label1.Size = new Size(82, 20);
+            label1.TabIndex = 4;
+            label1.Text = "Описание:";
+            // 
+            // richTextBox1
+            // 
+            richTextBox1.Location = new Point(12, 88);
+            richTextBox1.Name = "richTextBox1";
+            richTextBox1.Size = new Size(289, 133);
+            richTextBox1.TabIndex = 5;
+            richTextBox1.Text = "";
+            // 
             // FormTechnic
             // 
             AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(318, 93);
+            ClientSize = new Size(318, 268);
+            Controls.Add(richTextBox1);
+            Controls.Add(label1);
             Controls.Add(buttonSave);
             Controls.Add(labelTechnic);
             Controls.Add(textName);
@@ -80,5 +102,7 @@
         private TextBox textName;
         private Label labelTechnic;
         private Button buttonSave;
+        private Label label1;
+        private RichTextBox richTextBox1;
     }
 }

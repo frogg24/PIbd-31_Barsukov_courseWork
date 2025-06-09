@@ -41,8 +41,15 @@ namespace Forms
                 if (technics != null)
                 {
                     dataGridViewTechnics.DataSource = technics;
-                    dataGridViewTechnics.Columns["name"].AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
-                    dataGridViewTechnics.Columns["name"].Visible = false;
+                    dataGridViewTechnics.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
+                    dataGridViewTechnics.Columns["id"].Visible = false;
+
+                    dataGridViewTechnics.Columns["name"].FillWeight = 20;
+                    dataGridViewTechnics.Columns["description"].FillWeight = 80;
+
+                    dataGridViewTechnics.DefaultCellStyle.WrapMode = DataGridViewTriState.True;
+                    dataGridViewTechnics.AutoSizeRowsMode = DataGridViewAutoSizeRowsMode.AllCells;
+
                     _logger.LogInformation("Загружено {TechnicCount} единиц техники", technics.Count);
                 }
                 else

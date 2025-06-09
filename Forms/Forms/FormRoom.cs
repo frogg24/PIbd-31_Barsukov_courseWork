@@ -14,8 +14,10 @@ namespace Forms
         private readonly HttpClient _client;
         private readonly ILogger<FormRoom> _logger;
         private int? _id;
+        private bool? _av;
 
         public int Id { set { _id = value; } }
+        public bool av { set { _av = value; } }
 
         public FormRoom(ILogger<FormRoom> logger)
         {
@@ -56,11 +58,31 @@ namespace Forms
                     Number = name,
                     BuildingId = buildId,
                     Available = false,
+                    Purpose = textBoxPurpose.Text,
+                    Category = comboBoxCategory.SelectedItem?.ToString(),
+                    TotalArea = (double)numericUpDownTotalArea.Value,
+                    EquipmentArea = (double)numericUpDownEquipmentArea.Value,
+                    NumberOfWorkstations = (int)numericUpDownNumberOfWorkstations.Value,
+                    MaximumLoad = (double)numericUpDownMaximumLoad.Value,
+                    LightingType = comboBoxLightingType.SelectedItem?.ToString(), 
+                    Illuminance = (double)numericUpDownIlluminance.Value,
+                    VentilationSystem = textBoxVentilationSystem.Text,
+                    HeatingSystem = textBoxHeatingSystem.Text,
+                    TemperatureAndHumidity = textBoxTemperatureAndHumidity.Text,
+                    WaterSupplySystem = textBoxWaterSupplySystem.Text,
+                    SewageSystem = textBoxSewageSystem.Text,
+                    CentralizedPipelines = comboBoxCentralizedPipelines.SelectedItem?.ToString(),
+                    ElectricalProtectionSystem = textBoxElectricalProtectionSystem.Text,
+                    AlarmSystem = textBoxAlarmSystem.Text,
+                    ProtectiveEquipment = textBoxProtectiveEquipment.Text,
+                    FireExtinguishingSystem = textBoxFireExtinguishingSystem.Text,
+                    FirstAidKit = textBoxFirstAidKit.Text
                 };
 
                 if (_id.HasValue)
                 {
                     newRoom.Id = _id.Value;
+                    newRoom.Available = _av.Value;
                     _logger.LogInformation("Обновление аудитории (ID: {RoomId})", _id.Value);
                     await _client.PutAsJsonAsync("api/Room/UpdateRoom", newRoom);
                 }
@@ -110,6 +132,30 @@ namespace Forms
                         string buildingNumber = room[0].BuildingNumber.ToString();
                         comboBoxBuildings.SelectedItem = buildingNumber;
                         _logger.LogInformation("Данные аудитории загружены: Номер {RoomNumber}, Корпус {BuildingNumber}", room[0].Number, buildingNumber);
+
+                        textBoxPurpose.Text = room[0].Purpose ?? string.Empty;
+                        textBoxVentilationSystem.Text = room[0].VentilationSystem ?? string.Empty;
+                        textBoxHeatingSystem.Text = room[0].HeatingSystem ?? string.Empty;
+                        textBoxTemperatureAndHumidity.Text = room[0].TemperatureAndHumidity ?? string.Empty;
+                        textBoxWaterSupplySystem.Text = room[0].WaterSupplySystem ?? string.Empty;
+                        textBoxSewageSystem.Text = room[0].SewageSystem ?? string.Empty;
+                        textBoxElectricalProtectionSystem.Text = room[0].ElectricalProtectionSystem ?? string.Empty;
+                        textBoxAlarmSystem.Text = room[0].AlarmSystem ?? string.Empty;
+                        textBoxProtectiveEquipment.Text = room[0].ProtectiveEquipment ?? string.Empty;
+                        textBoxFireExtinguishingSystem.Text = room[0].FireExtinguishingSystem ?? string.Empty;
+                        textBoxFirstAidKit.Text = room[0].FirstAidKit ?? string.Empty;
+
+                        comboBoxCategory.SelectedItem = room[0].Category ?? string.Empty;
+                        comboBoxLightingType.SelectedItem = room[0].LightingType ?? string.Empty;
+                        comboBoxCentralizedPipelines.SelectedItem = room[0].CentralizedPipelines ?? string.Empty;
+
+                        numericUpDownTotalArea.Value = room[0].TotalArea.HasValue ? (decimal)room[0].TotalArea.Value : 0;
+                        numericUpDownEquipmentArea.Value = room[0].EquipmentArea.HasValue ? (decimal)room[0].EquipmentArea.Value : 0;
+                        numericUpDownNumberOfWorkstations.Value = room[0].NumberOfWorkstations.HasValue ? (decimal)room[0].NumberOfWorkstations.Value : 0;
+                        numericUpDownMaximumLoad.Value = room[0].MaximumLoad.HasValue ? (decimal)room[0].MaximumLoad.Value : 0;
+                        numericUpDownIlluminance.Value = room[0].Illuminance.HasValue ? (decimal)room[0].Illuminance.Value : 0;
+
+                        _logger.LogInformation("Все данные аудитории успешно загружены.");
                     }
                 }
             }

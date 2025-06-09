@@ -14,5 +14,7 @@ namespace Contracts.ViewModels
 
         [DisplayName("Название")]
         public string Name { get; set; } = string.Empty;
+        [DisplayName("Описание")]
+        public string? Description { get; set; } = string.Empty;
     }
 }

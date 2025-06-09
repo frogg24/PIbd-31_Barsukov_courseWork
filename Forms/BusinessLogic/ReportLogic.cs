@@ -206,14 +206,13 @@ namespace BusinessLogic
             using (var titleGfx = XGraphics.FromPdfPage(titlePage))
             {
                 // Шрифты
-                int size = 0;
-                
                 XFont mainFont = new XFont(model.FontStyle, 18, XFontStyleEx.Bold);
                 XFont secondaryFont = new XFont(model.FontStyle, 14);
+
                 if (model.FontSize == "small")
                 {
                     mainFont = new XFont(model.FontStyle, 16, XFontStyleEx.Bold);
-                    mainFont = new XFont(model.FontStyle, 12);
+                    secondaryFont = new XFont(model.FontStyle, 12);
                 }
 
                 if (model.FontStyle == "none")
@@ -226,198 +225,312 @@ namespace BusinessLogic
                 double centerX = titlePage.Width / 2;
                 double centerY = titlePage.Height / 2;
 
+                string imagePath = "..\\BusinessLogic\\images\\headReport.jpg";
+                XImage logo = XImage.FromFile(imagePath);
+                titleGfx.DrawImage(logo, new XRect(20, 10, titlePage.Width-40, 100));
+
                 // Формируем текст
                 string line1 = "САНИТАРНО-ТЕХНИЧЕСКИЙ ПАСПОРТ №_______";
-                string line2 = $"аудитория      {model.RoomNumber} учебный корпус {model.BuildingNumber}";
+                string line2 = $"аудитория {model.RoomNumber} учебный корпус {model.BuildingNumber}";
 
-                // Рисуем первую строку
-                titleGfx.DrawString(line1,
-                                  mainFont,
-                                  XBrushes.Black,
+                // Рисуем строки
+                titleGfx.DrawString(line1, mainFont, XBrushes.Black,
                                   new XRect(0, centerY - 40, titlePage.Width, 30),
                                   XStringFormats.TopCenter);
 
-                // Рисуем вторую строку
-                titleGfx.DrawString(line2,
-                                  secondaryFont,
-                                  XBrushes.Black,
+                titleGfx.DrawString(line2, secondaryFont, XBrushes.Black,
                                   new XRect(0, centerY, titlePage.Width, 30),
                                   XStringFormats.TopCenter);
             }
 
-            // ============== СТРАНИЦА 2: ТАБЛИЦЫ ==============
-            var contentPage = document.AddPage();
-            contentPage.Size = PdfSharp.PageSize.A4;
-            using (var gfx = XGraphics.FromPdfPage(contentPage))
-            {
-                // Настройки шрифтов
-                XFont titleFont = new XFont(model.FontStyle, 14, XFontStyleEx.Bold);
-                XFont sectionFont = new XFont(model.FontStyle, 12, XFontStyleEx.Bold);
-                XFont regularFont = new XFont(model.FontStyle, 12);
-                XFont boldFont = new XFont(model.FontStyle, 12, XFontStyleEx.Bold);
+            // Инициализация шрифтов для таблиц
+            XFont sectionFont = new XFont(model.FontStyle, 12, XFontStyleEx.Bold);
+            XFont regularFont = new XFont(model.FontStyle, 12);
+            XFont boldFont = new XFont(model.FontStyle, 12, XFontStyleEx.Bold);
 
-                if (model.FontStyle == "none")
-                {
-                    titleFont = new XFont("Arial", 14, XFontStyleEx.Bold);
-                    sectionFont = new XFont("Arial", 12, XFontStyleEx.Bold);
-                    regularFont = new XFont("Arial", 12);
-                    titleFont = new XFont("Arial", 12, XFontStyleEx.Bold);
-                }
+            if (model.FontStyle == "none")
+            {
+                sectionFont = new XFont("Arial", 12, XFontStyleEx.Bold);
+                regularFont = new XFont("Arial", 12);
+                boldFont = new XFont("Arial", 12, XFontStyleEx.Bold);
+            }
+            else if (model.FontStyle == "Verdana")
+            {
+                sectionFont = new XFont("Verdana", 10, XFontStyleEx.Bold);
+                regularFont = new XFont("Verdana", 10);
+                boldFont = new XFont("Verdana", 10, XFontStyleEx.Bold);
+            }
+
+            if (model.FontSize == "small")
+            {
+                sectionFont = new XFont(model.FontStyle, 10, XFontStyleEx.Bold);
+                regularFont = new XFont(model.FontStyle, 10);
+                boldFont = new XFont(model.FontStyle, 10, XFontStyleEx.Bold);
+
                 if (model.FontStyle == "Verdana")
                 {
-                    titleFont = new XFont("Verdana", 12, XFontStyleEx.Bold);
-                    sectionFont = new XFont("Verdana", 10, XFontStyleEx.Bold);
-                    regularFont = new XFont("Verdana", 10);
-                    titleFont = new XFont("Verdana", 10, XFontStyleEx.Bold);
+                    sectionFont = new XFont("Verdana", 8, XFontStyleEx.Bold);
+                    regularFont = new XFont("Verdana", 8);
+                    boldFont = new XFont("Verdana", 8, XFontStyleEx.Bold);
                 }
+            }
 
-                if (model.FontSize == "small")
+            // ============== ФУНКЦИЯ ДЛЯ РИСОВАНИЯ ТАБЛИЦ ==============
+            void DrawTable(PdfPage page, XGraphics gfx, ref double yPosition,
+                  List<TableRow> rows, string title,
+                  (string Header, double Width)[] columns)
+            {
+                const double marginLeft = 20;
+                const double marginTop = 50;
+                const double cellPadding = 4;
+                double contentWidth = page.Width - marginLeft * 2;
+                double pageBottom = page.Height - 50;
+
+                // Вычисляем высоту строки текста
+                double lineHeight = gfx.MeasureString("A", regularFont).Height;
+
+                // Функция для переноса текста
+                List<string> WrapText(string text, double maxWidth)
                 {
-                    titleFont = new XFont(model.FontStyle, 12, XFontStyleEx.Bold);
-                    sectionFont = new XFont(model.FontStyle, 10, XFontStyleEx.Bold);
-                    regularFont = new XFont(model.FontStyle, 10);
-                    titleFont = new XFont(model.FontStyle, 10, XFontStyleEx.Bold);
+                    if (string.IsNullOrEmpty(text))
+                        return new List<string> { "" };
 
-                    if (model.FontStyle == "Verdana")
+                    var result = new List<string>();
+                    var words = text.Split(' ');
+                    var currentLine = new StringBuilder();
+
+                    foreach (var word in words)
                     {
-                        titleFont = new XFont("Verdana", 10, XFontStyleEx.Bold);
-                        sectionFont = new XFont("Verdana", 8, XFontStyleEx.Bold);
-                        regularFont = new XFont("Verdana", 8);
-                        titleFont = new XFont("Verdana", 8, XFontStyleEx.Bold);
+                        var testLine = currentLine.Length > 0
+                            ? currentLine + " " + word
+                            : word;
+
+                        if (gfx.MeasureString(testLine, regularFont).Width <= maxWidth)
+                        {
+                            currentLine.Append(currentLine.Length > 0 ? " " + word : word);
+                        }
+                        else
+                        {
+                            if (currentLine.Length > 0)
+                            {
+                                result.Add(currentLine.ToString());
+                                currentLine.Clear();
+                            }
+
+                            // Обработка длинных слов без пробелов
+                            foreach (var character in word)
+                            {
+                                var testChar = currentLine + character.ToString();
+                                if (gfx.MeasureString(testChar, regularFont).Width > maxWidth)
+                                {
+                                    result.Add(currentLine.ToString());
+                                    currentLine.Clear();
+                                }
+                                currentLine.Append(character);
+                            }
+                        }
                     }
+
+                    if (currentLine.Length > 0)
+                        result.Add(currentLine.ToString());
+
+                    return result;
                 }
 
-                double marginLeft = 20;
-                double marginTop = 50;
-                double lineSpacing = 20;
-                double yPosition = marginTop;
-                double contentWidth = contentPage.Width - marginLeft * 2;
-                double rowHeight = 25;
-
-                // Заголовок на второй странице
-                gfx.DrawString($"Техническое оснащение аудитории",
-                              titleFont,
-                              XBrushes.Black,
-                              new XRect(marginLeft, yPosition, contentWidth, 30),
-                              XStringFormats.TopLeft);
-                yPosition += 40;
-
-                // Таблица техники
-                if (model.RoomTechnics?.Any() == true)
+                // Заголовок таблицы
+                if (!string.IsNullOrEmpty(title))
                 {
-                    gfx.DrawString("Техническое оснащение:",
-                                  sectionFont,
-                                  XBrushes.Black,
-                                  new XRect(marginLeft, yPosition, contentWidth, rowHeight),
+                    gfx.DrawString(title, sectionFont, XBrushes.Black,
+                                  new XRect(marginLeft, yPosition, contentWidth, lineHeight),
                                   XStringFormats.CenterLeft);
-                    yPosition += rowHeight;
-
-                    // Заголовки таблицы
-                    var techColumns = new (string Header, double Width)[]
-                    {
-                ("Наименование", contentWidth * 0.7),
-                ("Количество", contentWidth * 0.3)
-                    };
-
-                    // Рисуем заголовки
-                    double x = marginLeft;
-                    foreach (var col in techColumns)
-                    {
-                        gfx.DrawRectangle(XPens.Black, XBrushes.LightGray,
-                                         new XRect(x, yPosition, col.Width, rowHeight));
-                        gfx.DrawString(col.Header, boldFont, XBrushes.Black,
-                                      new XRect(x, yPosition, col.Width, rowHeight),
-                                      XStringFormats.Center);
-                        x += col.Width;
-                    }
-                    yPosition += rowHeight;
-
-                    // Данные техники
-                    foreach (var item in model.RoomTechnics)
-                    {
-                        x = marginLeft;
-                        gfx.DrawRectangle(XPens.Black, XBrushes.White,
-                                         new XRect(x, yPosition, techColumns[0].Width, rowHeight));
-                        gfx.DrawString(item.TechnicName, regularFont, XBrushes.Black,
-                                      new XRect(x + 5, yPosition, techColumns[0].Width - 10, rowHeight),
-                                      XStringFormats.CenterLeft);
-
-                        x += techColumns[0].Width;
-
-                        gfx.DrawRectangle(XPens.Black, XBrushes.White,
-                                         new XRect(x, yPosition, techColumns[1].Width, rowHeight));
-                        gfx.DrawString(item.Quantity.ToString(), regularFont, XBrushes.Black,
-                                      new XRect(x, yPosition, techColumns[1].Width, rowHeight),
-                                      XStringFormats.Center);
-                        yPosition += rowHeight;
-                    }
-                    yPosition += lineSpacing * 2;
+                    yPosition += lineHeight;
                 }
 
-                // Таблица истории
-                if (model.Histories?.Any() == true)
+                // Заголовки столбцов
+                double headerHeight = lineHeight + cellPadding * 2;
+                double x = marginLeft;
+                foreach (var col in columns)
                 {
-                    gfx.DrawString("История изменений:",
-                                  sectionFont,
-                                  XBrushes.Black,
-                                  new XRect(marginLeft, yPosition, contentWidth, rowHeight),
-                                  XStringFormats.CenterLeft);
-                    yPosition += rowHeight;
-
-                    var histColumns = new (string Header, double Width)[]
-                    {
-                ("Дата", contentWidth * 0.3),
-                ("Комментарий", contentWidth * 0.7)
-                    };
-
-                    // Заголовки таблицы
-                    double x = marginLeft;
-                    foreach (var col in histColumns)
-                    {
-                        gfx.DrawRectangle(XPens.Black, XBrushes.LightGray,
-                                         new XRect(x, yPosition, col.Width, rowHeight));
-                        gfx.DrawString(col.Header, boldFont, XBrushes.Black,
-                                      new XRect(x, yPosition, col.Width, rowHeight),
-                                      XStringFormats.Center);
-                        x += col.Width;
-                    }
-                    yPosition += rowHeight;
-
-                    // Данные истории
-                    foreach (var item in model.Histories)
-                    {
-                        x = marginLeft;
-
-                        // Форматируем дату
-                        string dateText = item.EndDate.HasValue
-                            ? $"{item.StartDate:dd.MM.yyyy} - {item.EndDate:dd.MM.yyyy}"
-                            : $"{item.StartDate:dd.MM.yyyy}";
-
-                        // Столбец с датой
-                        gfx.DrawRectangle(XPens.Black, XBrushes.White,
-                                         new XRect(x, yPosition, histColumns[0].Width, rowHeight));
-                        gfx.DrawString(dateText, regularFont, XBrushes.Black,
-                                      new XRect(x + 5, yPosition, histColumns[0].Width - 10, rowHeight),
-                                      XStringFormats.CenterLeft);
-
-                        x += histColumns[0].Width;
-
-                        // Столбец с комментарием
-                        gfx.DrawRectangle(XPens.Black, XBrushes.White,
-                                         new XRect(x, yPosition, histColumns[1].Width, rowHeight));
-                        gfx.DrawString(item.Comment ?? string.Empty, regularFont, XBrushes.Black,
-                                      new XRect(x + 5, yPosition, histColumns[1].Width - 10, rowHeight),
-                                      XStringFormats.CenterLeft);
-
-                        yPosition += rowHeight;
-                    }
+                    gfx.DrawRectangle(XPens.Black, XBrushes.LightGray,
+                                     new XRect(x, yPosition, col.Width, headerHeight));
+                    gfx.DrawString(col.Header, boldFont, XBrushes.Black,
+                                  new XRect(x, yPosition, col.Width, headerHeight),
+                                  XStringFormats.Center);
+                    x += col.Width;
                 }
+                yPosition += headerHeight;
+
+                // Данные таблицы
+                foreach (var row in rows)
+                {
+                    // Подготовка текста с переносами
+                    var cellLines = new List<List<string>>();
+                    int maxLineCount = 1;
+
+                    for (int i = 0; i < row.Cells.Count; i++)
+                    {
+                        double maxWidth = columns[i].Width - 10; // Отступы 5+5
+                        var lines = WrapText(row.Cells[i], maxWidth);
+                        cellLines.Add(lines);
+                        if (lines.Count > maxLineCount) maxLineCount = lines.Count;
+                    }
+
+                    // Вычисление высоты строки
+                    double rowHeight = maxLineCount * lineHeight + cellPadding * 2;
+
+                    // Проверка на переполнение страницы
+                    if (yPosition + rowHeight > pageBottom)
+                    {
+                        page = document.AddPage();
+                        page.Size = PdfSharp.PageSize.A4;
+                        gfx = XGraphics.FromPdfPage(page);
+                        yPosition = marginTop;
+
+                        // Перерисовка заголовков
+                        x = marginLeft;
+                        foreach (var col in columns)
+                        {
+                            gfx.DrawRectangle(XPens.Black, XBrushes.LightGray,
+                                            new XRect(x, yPosition, col.Width, headerHeight));
+                            gfx.DrawString(col.Header, boldFont, XBrushes.Black,
+                                          new XRect(x, yPosition, col.Width, headerHeight),
+                                          XStringFormats.Center);
+                            x += col.Width;
+                        }
+                        yPosition += headerHeight;
+                    }
+
+                    // Рисование ячеек
+                    x = marginLeft;
+                    for (int i = 0; i < row.Cells.Count; i++)
+                    {
+                        gfx.DrawRectangle(XPens.Black, XBrushes.White,
+                                        new XRect(x, yPosition, columns[i].Width, rowHeight));
+
+                        double textY = yPosition + cellPadding;
+                        foreach (var line in cellLines[i])
+                        {
+                            gfx.DrawString(line, regularFont, XBrushes.Black,
+                                          new XRect(x + 5, textY, columns[i].Width - 10, lineHeight),
+                                          XStringFormats.CenterLeft);
+                            textY += lineHeight;
+                        }
+
+                        x += columns[i].Width;
+                    }
+                    yPosition += rowHeight;
+                }
+
+                yPosition += 30;
+            }
+
+            // ============== ТАБЛИЦА 1: ТЕХНИЧЕСКОЕ ОСНАЩЕНИЕ ==============
+            if (model.RoomTechnics?.Any() == true)
+            {
+                var techPage = document.AddPage();
+                techPage.Size = PdfSharp.PageSize.A4;
+                using var gfx = XGraphics.FromPdfPage(techPage);
+
+                double yPosition = 50;
+                double contentWidth = techPage.Width - 40;
+
+                // Подготавливаем данные
+                var techRows = model.RoomTechnics.Select(t =>
+                    new TableRow(new List<string> { t.TechnicName, t.Quantity.ToString(), (string.IsNullOrEmpty(t.Descriprion) ? "---" : t.Descriprion) })
+                ).ToList();
+
+                var techColumns = new (string, double)[]
+                {
+                    ("Наименование", contentWidth * 0.3),
+                    ("Количество", contentWidth * 0.2),
+                    ("Характеристика", contentWidth * 0.5),
+                };
+
+                DrawTable(techPage, gfx, ref yPosition, techRows, "Техническое оснащение:", techColumns);
+            }
+
+            // ============== ТАБЛИЦА 2: ИСТОРИЯ ИЗМЕНЕНИЙ ==============
+            if (model.Histories?.Any() == true)
+            {
+                var historyPage = document.AddPage();
+                historyPage.Size = PdfSharp.PageSize.A4;
+                using var gfx = XGraphics.FromPdfPage(historyPage);
+
+                double yPosition = 50;
+                double contentWidth = historyPage.Width - 40;
+
+                // Подготавливаем данные
+                var historyRows = model.Histories.Select(h =>
+                {
+                    string date = h.EndDate.HasValue
+                        ? $"{h.StartDate:dd.MM.yyyy} - {h.EndDate:dd.MM.yyyy}"
+                        : $"{h.StartDate:dd.MM.yyyy}";
+                    return new TableRow(new List<string> { date, h.Comment ?? string.Empty });
+                }).ToList();
+
+                var historyColumns = new (string, double)[]
+                {
+                    ("Дата", contentWidth * 0.3),
+                    ("Комментарий", contentWidth * 0.7)
+                };
+
+                DrawTable(historyPage, gfx, ref yPosition, historyRows, "История изменений:", historyColumns);
+            }
+
+            // ============== ТАБЛИЦА 3: ХАРАКТЕРИСТИКИ ПОМЕЩЕНИЯ ==============
+            if (model != null)
+            {
+                var characteristicsPage = document.AddPage();
+                characteristicsPage.Size = PdfSharp.PageSize.A4;
+                using var gfx = XGraphics.FromPdfPage(characteristicsPage);
+                double yPosition = 50;
+                double contentWidth = characteristicsPage.Width - 40;
+
+                var room = await _roomStorage.GetElement(new RoomSearchModel() { Id = model.RoomId });
+                // Подготавливаем данные
+                var characteristicsRows = new List<TableRow>
+                {
+                    new TableRow(new List<string> { "1. Назначение лекционного класса", !string.IsNullOrWhiteSpace(room.Purpose) ? room.Purpose : "---" }),
+                    new TableRow(new List<string> { "2. Категория помещения (по СНиП, ПУЭ)", !string.IsNullOrWhiteSpace(room.Category) ? room.Category : "---" }),
+                    new TableRow(new List<string> { "3. Площадь общая (м²)", room.TotalArea.HasValue && room.TotalArea.Value != 0 ? room.TotalArea.Value.ToString() : "---" }),
+                    new TableRow(new List<string> { "4. Площадь, занимаемая оборудованием (ПК) (м²)", room.EquipmentArea.HasValue && room.EquipmentArea.Value != 0 ? room.EquipmentArea.Value.ToString() : "---" }),
+                    new TableRow(new List<string> { "7. Количество рабочих мест", room.NumberOfWorkstations.HasValue && room.NumberOfWorkstations.Value != 0 ? room.NumberOfWorkstations.Value.ToString() : "---" }),
+                    new TableRow(new List<string> { "8. Предельная нагрузка на перекрытие (кг/м²)", room.MaximumLoad.HasValue && room.MaximumLoad.Value != 0 ? room.MaximumLoad.Value.ToString() : "---" }),
+                    new TableRow(new List<string> { "9. Вид освещения", !string.IsNullOrWhiteSpace(room.LightingType) ? room.LightingType : "---" }),
+                    new TableRow(new List<string> { "10. Освещенность (лк)", room.Illuminance.HasValue && room.Illuminance.Value != 0 ? room.Illuminance.Value.ToString() : "---" }),
+                    new TableRow(new List<string> { "11. Система вентиляции", !string.IsNullOrWhiteSpace(room.VentilationSystem) ? room.VentilationSystem : "---" }),
+                    new TableRow(new List<string> { "12. Система отопления", !string.IsNullOrWhiteSpace(room.HeatingSystem) ? room.HeatingSystem : "---" }),
+                    new TableRow(new List<string> { "13. Температура и влажность", !string.IsNullOrWhiteSpace(room.TemperatureAndHumidity) ? room.TemperatureAndHumidity : "---" }),
+                    new TableRow(new List<string> { "14. Система водоснабжения", !string.IsNullOrWhiteSpace(room.WaterSupplySystem) ? room.WaterSupplySystem : "---" }),
+                    new TableRow(new List<string> { "15. Система канализации", !string.IsNullOrWhiteSpace(room.SewageSystem) ? room.SewageSystem : "---" }),
+                    new TableRow(new List<string> { "16. Наличие централизованных разводок", !string.IsNullOrWhiteSpace(room.CentralizedPipelines) ? room.CentralizedPipelines : "---" }),
+                    new TableRow(new List<string> { "17. Система защиты электроустановок и электрооборудования", !string.IsNullOrWhiteSpace(room.ElectricalProtectionSystem) ? room.ElectricalProtectionSystem : "---" }),
+                    new TableRow(new List<string> { "18. Наличие сигнализации", !string.IsNullOrWhiteSpace(room.AlarmSystem) ? room.AlarmSystem : "---" }),
+                    new TableRow(new List<string> { "19. Предохранительная техника", !string.IsNullOrWhiteSpace(room.ProtectiveEquipment) ? room.ProtectiveEquipment : "---" }),
+                    new TableRow(new List<string> { "20. Система или средства пожаротушения", !string.IsNullOrWhiteSpace(room.FireExtinguishingSystem) ? room.FireExtinguishingSystem : "---" }),
+                    new TableRow(new List<string> { "21. Наличие средств оказания первой доврачебной помощи", !string.IsNullOrWhiteSpace(room.FirstAidKit) ? room.FirstAidKit : "---" })
+                };
+
+                var characteristicsColumns = new (string Header, double Width)[]
+                {
+                    ("Пункт", contentWidth * 0.3),
+                    ("Характеристика", contentWidth * 0.7)
+                };
+
+                DrawTable(characteristicsPage, gfx, ref yPosition, characteristicsRows, "Характеристики помещения:", characteristicsColumns);
             }
 
             // Сохраняем в MemoryStream
             using var stream = new MemoryStream();
             document.Save(stream, false);
             return stream.ToArray();
+        }
+
+        // Вспомогательный класс для строк таблицы
+        private class TableRow
+        {
+            public List<string> Cells { get; }
+            public TableRow(List<string> cells) => Cells = cells;
         }
 
         public async Task<byte[]> CreateAnalisis()
