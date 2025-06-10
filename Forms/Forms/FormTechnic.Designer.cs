@@ -37,7 +37,7 @@
             // 
             // textName
             // 
-            textName.Anchor = AnchorStyles.Left | AnchorStyles.Right;
+            textName.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             textName.Location = new Point(137, 16);
             textName.MaxLength = 200;
             textName.Name = "textName";
@@ -55,6 +55,7 @@
             // 
             // buttonSave
             // 
+            buttonSave.Anchor = AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
             buttonSave.Location = new Point(12, 227);
             buttonSave.Name = "buttonSave";
             buttonSave.Size = new Size(289, 29);
@@ -74,6 +75,7 @@
             // 
             // richTextBox1
             // 
+            richTextBox1.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
             richTextBox1.Location = new Point(12, 88);
             richTextBox1.Name = "richTextBox1";
             richTextBox1.Size = new Size(289, 133);
@@ -90,6 +92,7 @@
             Controls.Add(buttonSave);
             Controls.Add(labelTechnic);
             Controls.Add(textName);
+            MinimumSize = new Size(336, 315);
             Name = "FormTechnic";
             Text = "Создание техники";
             Load += FormTechnic_Load;

@@ -89,6 +89,8 @@
             Controls.Add(buttonSave);
             Controls.Add(comboBoxFontStyle);
             Controls.Add(label1);
+            MaximumSize = new Size(380, 192);
+            MinimumSize = new Size(380, 192);
             Name = "FormPrintSettings";
             Text = "Задание параметров отчетов";
             Load += FormPrintSettings_Load;

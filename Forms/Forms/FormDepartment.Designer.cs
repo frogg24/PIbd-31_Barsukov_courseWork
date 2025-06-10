@@ -69,6 +69,8 @@
             Controls.Add(buttonSave);
             Controls.Add(labelDepartment);
             Controls.Add(textName);
+            MaximumSize = new Size(332, 130);
+            MinimumSize = new Size(332, 130);
             Name = "FormDepartment";
             Text = "Создание кафедры";
             Load += FormDepartment_Load;

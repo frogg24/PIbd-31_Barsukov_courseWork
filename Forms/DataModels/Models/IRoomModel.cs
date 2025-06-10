@@ -68,5 +68,7 @@ namespace DataModels.Models
 
         // 21. Наличие средств оказания первой доврачебной помощи
         public string? FirstAidKit { get; set; }
+
+        public string? ImageString { get; set; }
     }
 }

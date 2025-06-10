@@ -126,6 +126,7 @@
             Controls.Add(buttonDepartments);
             Controls.Add(buttonTechnics);
             Controls.Add(buttonBuildings);
+            MaximumSize = new Size(355, 427);
             MinimumSize = new Size(355, 427);
             Name = "FormMain";
             Text = "Главная";

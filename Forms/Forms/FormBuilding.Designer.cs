@@ -69,6 +69,8 @@
             Controls.Add(numberText);
             Controls.Add(labelNumber);
             Controls.Add(buttonSave);
+            MaximumSize = new Size(324, 160);
+            MinimumSize = new Size(324, 160);
             Name = "FormBuilding";
             Text = "Создание корпуса";
             Load += FormBuilding_Load;

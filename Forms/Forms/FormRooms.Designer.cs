@@ -275,6 +275,7 @@
             Controls.Add(buttonSearch);
             Controls.Add(textBoxSearch);
             Controls.Add(dataGridViewRooms);
+            MinimumSize = new Size(1118, 574);
             Name = "FormRooms";
             Text = "Список аудиторий";
             Load += FormRooms_Load;

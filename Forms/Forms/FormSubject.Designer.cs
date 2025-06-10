@@ -35,6 +35,7 @@
             // 
             // buttonSave
             // 
+            buttonSave.Anchor = AnchorStyles.Left | AnchorStyles.Right;
             buttonSave.Location = new Point(12, 41);
             buttonSave.Name = "buttonSave";
             buttonSave.Size = new Size(289, 29);
@@ -69,6 +70,8 @@
             Controls.Add(textName);
             Controls.Add(buttonSave);
             Controls.Add(labelDepartment);
+            MaximumSize = new Size(800, 130);
+            MinimumSize = new Size(332, 130);
             Name = "FormSubject";
             Text = "Создание дисциплины";
             Load += FormSubject_Load;

@@ -111,6 +111,7 @@ namespace Forms
                     dataGridViewRooms.Columns["FireExtinguishingSystem"].Visible = false;
                     dataGridViewRooms.Columns["FirstAidKit"].Visible = false;
                     dataGridViewRooms.Columns["DisplayString"].Visible = false;
+                    dataGridViewRooms.Columns["ImageString"].Visible = false;
 
                     dataGridViewRooms.Columns["buildingnumber"].AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
 
@@ -161,6 +162,7 @@ namespace Forms
             {
                 int id = Convert.ToInt32(dataGridViewRooms.SelectedRows[0].Cells["Id"].Value);
                 bool av = dataGridViewRooms.SelectedRows[0].Cells["availableString"].FormattedValue.ToString() == "В эксплуатации" ? true : false;
+                string img = dataGridViewRooms.SelectedRows[0].Cells["ImageString"].Value == null ? "" : dataGridViewRooms.SelectedRows[0].Cells["ImageString"].Value.ToString();
                 _logger.LogInformation("Открытие формы редактирования аудитории (ID: {RoomId})", id);
 
                 var service = Program.ServiceProvider?.GetService(typeof(FormRoom));
@@ -168,6 +170,7 @@ namespace Forms
                 {
                     form.Id = id;
                     form.av = av;
+                    form.img = img;
                     if (form.ShowDialog() == DialogResult.OK)
                     {
                         _logger.LogInformation("Аудитория (ID: {RoomId}) успешно обновлена", id);
@@ -357,6 +360,8 @@ namespace Forms
                     ProtectiveEquipment = dataGridViewRooms.SelectedRows[0].Cells["ProtectiveEquipment"]?.Value?.ToString() ?? string.Empty,
                     FireExtinguishingSystem = dataGridViewRooms.SelectedRows[0].Cells["FireExtinguishingSystem"]?.Value?.ToString() ?? string.Empty,
                     FirstAidKit = dataGridViewRooms.SelectedRows[0].Cells["FirstAidKit"]?.Value?.ToString() ?? string.Empty,
+
+                    ImageString = dataGridViewRooms.SelectedRows[0].Cells["ImageString"]?.Value?.ToString() ?? string.Empty,
                 };
 
                 var response = await _client.PutAsJsonAsync("api/Room/UpdateRoom", newRoom);
@@ -443,6 +448,8 @@ namespace Forms
                     ProtectiveEquipment = dataGridViewRooms.SelectedRows[0].Cells["ProtectiveEquipment"]?.Value?.ToString() ?? string.Empty,
                     FireExtinguishingSystem = dataGridViewRooms.SelectedRows[0].Cells["FireExtinguishingSystem"]?.Value?.ToString() ?? string.Empty,
                     FirstAidKit = dataGridViewRooms.SelectedRows[0].Cells["FirstAidKit"]?.Value?.ToString() ?? string.Empty,
+
+                    ImageString = dataGridViewRooms.SelectedRows[0].Cells["ImageString"]?.Value?.ToString() ?? string.Empty,
                 };
 
                 var response = await _client.PutAsJsonAsync("api/Room/UpdateRoom", newRoom);
@@ -603,6 +610,8 @@ namespace Forms
                     ProtectiveEquipment = dataGridViewRooms.SelectedRows[0].Cells["ProtectiveEquipment"]?.Value?.ToString() ?? string.Empty,
                     FireExtinguishingSystem = dataGridViewRooms.SelectedRows[0].Cells["FireExtinguishingSystem"]?.Value?.ToString() ?? string.Empty,
                     FirstAidKit = dataGridViewRooms.SelectedRows[0].Cells["FirstAidKit"]?.Value?.ToString() ?? string.Empty,
+
+                    ImageString = dataGridViewRooms.SelectedRows[0].Cells["ImageString"]?.Value?.ToString() ?? string.Empty,
                 };
 
                 _logger.LogInformation("Открытие формы ремонта аудитории {RoomNumber}-{BuildingNumber}", num, bN);

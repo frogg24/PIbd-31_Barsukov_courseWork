@@ -50,9 +50,9 @@
             comboBoxRoom.AutoCompleteMode = AutoCompleteMode.SuggestAppend;
             comboBoxRoom.AutoCompleteSource = AutoCompleteSource.ListItems;
             comboBoxRoom.FormattingEnabled = true;
-            comboBoxRoom.Location = new Point(105, 6);
+            comboBoxRoom.Location = new Point(117, 6);
             comboBoxRoom.Name = "comboBoxRoom";
-            comboBoxRoom.Size = new Size(332, 28);
+            comboBoxRoom.Size = new Size(320, 28);
             comboBoxRoom.TabIndex = 3;
             // 
             // label2
@@ -77,6 +77,7 @@
             // 
             // buttonSave
             // 
+            buttonSave.Anchor = AnchorStyles.Right;
             buttonSave.Location = new Point(343, 101);
             buttonSave.Name = "buttonSave";
             buttonSave.Size = new Size(94, 29);
@@ -95,6 +96,8 @@
             Controls.Add(comboBoxSubject);
             Controls.Add(label1);
             Controls.Add(comboBoxRoom);
+            MaximumSize = new Size(900, 189);
+            MinimumSize = new Size(467, 189);
             Name = "FormLesson";
             Text = "Создание кафедры";
             Load += FormLesson_Load;

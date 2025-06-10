@@ -40,6 +40,7 @@ namespace Database.Models
         public string? ProtectiveEquipment { get; set; }
         public string? FireExtinguishingSystem { get; set; }
         public string? FirstAidKit { get; set; }
+        public string? ImageString { get; set; }
 
         [ForeignKey("RoomId")]
         public virtual List<RoomTechnic> RoomTechnics { get; set; } = new();
@@ -80,6 +81,8 @@ namespace Database.Models
                 FireExtinguishingSystem = model.FireExtinguishingSystem,
                 FirstAidKit = model.FirstAidKit,
 
+                ImageString = model.ImageString,
+
 
                 Building = context.Buildings.FirstOrDefault(b => b.Id == model.BuildingId)
             };
@@ -113,6 +116,8 @@ namespace Database.Models
             ProtectiveEquipment = model.ProtectiveEquipment;
             FireExtinguishingSystem = model.FireExtinguishingSystem;
             FirstAidKit = model.FirstAidKit;
+
+            ImageString = model.ImageString;
         }
 
         public RoomViewModel GetViewModel => new()
@@ -141,7 +146,9 @@ namespace Database.Models
             AlarmSystem = AlarmSystem,
             ProtectiveEquipment = ProtectiveEquipment,
             FireExtinguishingSystem = FireExtinguishingSystem,
-            FirstAidKit = FirstAidKit
+            FirstAidKit = FirstAidKit,
+
+            ImageString = ImageString,
         };
     }
 }

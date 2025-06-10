@@ -15,9 +15,11 @@ namespace Forms
         private readonly ILogger<FormRoom> _logger;
         private int? _id;
         private bool? _av;
+        private string? _img;
 
         public int Id { set { _id = value; } }
         public bool av { set { _av = value; } }
+        public string img { set { _img = value; } }
 
         public FormRoom(ILogger<FormRoom> logger)
         {
@@ -64,7 +66,7 @@ namespace Forms
                     EquipmentArea = (double)numericUpDownEquipmentArea.Value,
                     NumberOfWorkstations = (int)numericUpDownNumberOfWorkstations.Value,
                     MaximumLoad = (double)numericUpDownMaximumLoad.Value,
-                    LightingType = comboBoxLightingType.SelectedItem?.ToString(), 
+                    LightingType = comboBoxLightingType.SelectedItem?.ToString(),
                     Illuminance = (double)numericUpDownIlluminance.Value,
                     VentilationSystem = textBoxVentilationSystem.Text,
                     HeatingSystem = textBoxHeatingSystem.Text,
@@ -76,7 +78,8 @@ namespace Forms
                     AlarmSystem = textBoxAlarmSystem.Text,
                     ProtectiveEquipment = textBoxProtectiveEquipment.Text,
                     FireExtinguishingSystem = textBoxFireExtinguishingSystem.Text,
-                    FirstAidKit = textBoxFirstAidKit.Text
+                    FirstAidKit = textBoxFirstAidKit.Text,
+                    ImageString = _img,
                 };
 
                 if (_id.HasValue)
@@ -164,6 +167,31 @@ namespace Forms
                 _logger.LogError(ex, "Ошибка при загрузке данных формы");
                 MessageBox.Show(ex.Message, "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
+        }
+        private void buttonImg_Click(object sender, EventArgs e)
+        {
+            using (OpenFileDialog openFileDialog = new OpenFileDialog())
+            {
+                openFileDialog.Filter = "Image Files (*.bmp;*.jpg;*.jpeg;*.png)|*.bmp;*.jpg;*.jpeg;*.png";
+
+                if (openFileDialog.ShowDialog() == DialogResult.OK)
+                {
+                    try
+                    {
+                        string filePath = openFileDialog.FileName;
+                        byte[] imageBytes = File.ReadAllBytes(filePath);
+                        string base64String = Convert.ToBase64String(imageBytes);
+
+                        _img = base64String;
+                    }
+                    catch (Exception ex)
+                    {
+                        MessageBox.Show("Ошибка при обработке изображения: " + ex.Message);
+                    }
+                }
+            }
+
+            MessageBox.Show("Изображение сохранено!", "", MessageBoxButtons.OK);
         }
     }
 }

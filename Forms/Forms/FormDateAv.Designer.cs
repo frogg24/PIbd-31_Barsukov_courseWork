@@ -56,6 +56,8 @@
             ClientSize = new Size(224, 287);
             Controls.Add(buttonSave);
             Controls.Add(monthCalendar);
+            MaximumSize = new Size(242, 334);
+            MinimumSize = new Size(242, 334);
             Name = "FormDateAv";
             Text = "FormDateAv";
             ResumeLayout(false);

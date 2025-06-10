@@ -81,5 +81,6 @@ namespace Contracts.ViewModels
 
         [DisplayName("Наличие средств оказания первой доврачебной помощи")]
         public string? FirstAidKit { get; set; }
+        public string? ImageString { get; set; }
     }
 }

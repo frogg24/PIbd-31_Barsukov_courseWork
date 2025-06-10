@@ -145,7 +145,7 @@
             Controls.Add(buttonSearch);
             Controls.Add(textBoxSearch);
             Controls.Add(dataGridViewBuildings);
-            MinimumSize = new Size(500, 497);
+            MinimumSize = new Size(818, 574);
             Name = "FormBuildings";
             Text = "Список корпусов";
             Load += FormBuildings_Load;

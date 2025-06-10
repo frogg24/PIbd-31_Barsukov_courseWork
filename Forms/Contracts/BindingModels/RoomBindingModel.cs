@@ -71,5 +71,6 @@ namespace Contracts.BindingModels
 
         // 21. Наличие средств оказания первой доврачебной помощи
         public string? FirstAidKit { get; set; }
+        public string? ImageString { get; set; }
     }
 }

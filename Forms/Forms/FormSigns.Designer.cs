@@ -37,6 +37,7 @@
             // 
             // dataGridViewSigns
             // 
+            dataGridViewSigns.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
             dataGridViewSigns.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
             dataGridViewSigns.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
             dataGridViewSigns.Columns.AddRange(new DataGridViewColumn[] { position, name });
@@ -75,6 +76,7 @@
             ClientSize = new Size(800, 450);
             Controls.Add(buttonOK);
             Controls.Add(dataGridViewSigns);
+            MinimumSize = new Size(818, 497);
             Name = "FormSigns";
             Text = "Задание подписей";
             ((System.ComponentModel.ISupportInitialize)dataGridViewSigns).EndInit();

@@ -37,6 +37,7 @@
             // 
             // buttonDelete
             // 
+            buttonDelete.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             buttonDelete.Location = new Point(694, 12);
             buttonDelete.Name = "buttonDelete";
             buttonDelete.Size = new Size(94, 27);
@@ -47,6 +48,7 @@
             // 
             // buttonAdd
             // 
+            buttonAdd.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             buttonAdd.Location = new Point(594, 12);
             buttonAdd.Name = "buttonAdd";
             buttonAdd.Size = new Size(94, 27);
@@ -91,6 +93,7 @@
             Controls.Add(buttonDelete);
             Controls.Add(buttonAdd);
             Controls.Add(dataGridView);
+            MinimumSize = new Size(818, 574);
             Name = "FormRoomTechnics";
             Text = "Техника аудитории";
             Load += FormRoomTechnics_Load;

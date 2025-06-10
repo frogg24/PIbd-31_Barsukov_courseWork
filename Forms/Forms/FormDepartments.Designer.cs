@@ -145,7 +145,7 @@
             Controls.Add(buttonSearch);
             Controls.Add(textBoxSearch);
             Controls.Add(dataGridViewDepartments);
-            MinimumSize = new Size(500, 574);
+            MinimumSize = new Size(818, 574);
             Name = "FormDepartments";
             Text = "Список кафедр";
             Load += FormDepartments_Load;

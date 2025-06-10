@@ -478,6 +478,7 @@ namespace BusinessLogic
             }
 
             // ============== ТАБЛИЦА 3: ХАРАКТЕРИСТИКИ ПОМЕЩЕНИЯ ==============
+            var room = await _roomStorage.GetElement(new RoomSearchModel() { Id = model.RoomId });
             if (model != null)
             {
                 var characteristicsPage = document.AddPage();
@@ -485,8 +486,6 @@ namespace BusinessLogic
                 using var gfx = XGraphics.FromPdfPage(characteristicsPage);
                 double yPosition = 50;
                 double contentWidth = characteristicsPage.Width - 40;
-
-                var room = await _roomStorage.GetElement(new RoomSearchModel() { Id = model.RoomId });
                 // Подготавливаем данные
                 var characteristicsRows = new List<TableRow>
                 {
@@ -520,6 +519,64 @@ namespace BusinessLogic
                 DrawTable(characteristicsPage, gfx, ref yPosition, characteristicsRows, "Характеристики помещения:", characteristicsColumns);
             }
 
+            // ============== СТРАНИЦА С ФОТОГРАФИЕЙ ПОМЕЩЕНИЯ ==============
+            if (room != null && !string.IsNullOrWhiteSpace(room.ImageString))
+            {
+                var photoPage = document.AddPage();
+                photoPage.Size = PdfSharp.PageSize.A4;
+                using var gfx = XGraphics.FromPdfPage(photoPage);
+
+                double margin = 50;
+                double maxWidth = photoPage.Width - 2 * margin;
+                double maxHeight = photoPage.Height - 2 * margin;
+
+                // Обрабатываем Base64 (удаляем data-uri префикс при наличии)
+                string base64Data = room.ImageString;
+                int commaIndex = base64Data.IndexOf(',');
+                if (commaIndex != -1)
+                {
+                    base64Data = base64Data.Substring(commaIndex + 1);
+                }
+
+                try
+                {
+                    // Конвертируем Base64 в изображение
+                    byte[] imageBytes = Convert.FromBase64String(base64Data);
+                    using var ms = new MemoryStream(imageBytes);
+                    XImage image = XImage.FromStream(ms);
+
+                    // Рассчитываем пропорции
+                    double ratioX = maxWidth / image.PixelWidth;
+                    double ratioY = maxHeight / image.PixelHeight;
+                    double ratio = Math.Min(ratioX, ratioY);
+
+                    // Новые размеры с сохранением пропорций
+                    double newWidth = image.PixelWidth * ratio;
+                    double newHeight = image.PixelHeight * ratio;
+
+                    // Центрируем изображение
+                    double x = margin + (maxWidth - newWidth) / 2;
+                    double y = margin + (maxHeight - newHeight) / 2;
+
+                    // Рисуем изображение
+                    gfx.DrawImage(image, x, y, newWidth, newHeight);
+
+                    // Добавляем подпись
+                    XFont font = new XFont(model.FontStyle ?? "Arial", 12);
+                    gfx.DrawString("План помещения", font, XBrushes.Black,
+                                  new XRect(0, 20, photoPage.Width, 20),
+                                  XStringFormats.TopCenter);
+                }
+                catch
+                {
+                    // Обработка ошибок (некорректный Base64 или формат изображения)
+                    XFont font = new XFont("Arial", 14);
+                    gfx.DrawString("Ошибка загрузки изображения", font, XBrushes.Red,
+                                  new XRect(0, photoPage.Height / 2, photoPage.Width, 30),
+                                  XStringFormats.TopCenter);
+                }
+            }
+
             // Сохраняем в MemoryStream
             using var stream = new MemoryStream();
             document.Save(stream, false);
@@ -540,7 +597,7 @@ namespace BusinessLogic
             // Создаем новый документ
             using var document = new PdfDocument();
             var page = document.AddPage();
-            page.Size = PdfSharp.PageSize.A5;
+            page.Size = PdfSharp.PageSize.A4;
             var gfx = XGraphics.FromPdfPage(page);
             var font = new XFont("Arial", 12, XFontStyleEx.Regular);
             var brush = XBrushes.Black;

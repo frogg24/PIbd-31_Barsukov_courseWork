@@ -66,6 +66,7 @@
             ClientSize = new Size(800, 527);
             Controls.Add(labelNumber);
             Controls.Add(dataGridViewHistory);
+            MinimumSize = new Size(818, 574);
             Name = "FormHistory";
             Text = "История аудитории";
             Load += FormHistory_Load;

@@ -73,6 +73,7 @@
             // 
             // buttonSave
             // 
+            buttonSave.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
             buttonSave.Location = new Point(12, 95);
             buttonSave.Name = "buttonSave";
             buttonSave.Size = new Size(316, 29);
@@ -91,6 +92,8 @@
             Controls.Add(labelDep);
             Controls.Add(labelName);
             Controls.Add(textName);
+            MaximumSize = new Size(800, 183);
+            MinimumSize = new Size(360, 183);
             Name = "FormGroup";
             Text = "Создание группы";
             Load += FormGroup_Load;

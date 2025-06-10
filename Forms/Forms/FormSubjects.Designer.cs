@@ -145,7 +145,7 @@
             Controls.Add(buttonSearch);
             Controls.Add(textBoxSearch);
             Controls.Add(dataGridViewSubjects);
-            MinimumSize = new Size(500, 574);
+            MinimumSize = new Size(818, 574);
             Name = "FormSubjects";
             Text = "Список дисциплин";
             Load += FormSubjects_Load;

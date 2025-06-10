@@ -72,6 +72,7 @@
             comboBoxCategory = new ComboBox();
             label2 = new Label();
             textBoxPurpose = new TextBox();
+            buttonImg = new Button();
             ((System.ComponentModel.ISupportInitialize)textName).BeginInit();
             groupBox1.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)numericUpDownIlluminance).BeginInit();
@@ -83,9 +84,9 @@
             // 
             // buttonSave
             // 
-            buttonSave.Location = new Point(12, 777);
+            buttonSave.Location = new Point(261, 777);
             buttonSave.Name = "buttonSave";
-            buttonSave.Size = new Size(473, 29);
+            buttonSave.Size = new Size(218, 29);
             buttonSave.TabIndex = 9;
             buttonSave.Text = "Сохранить";
             buttonSave.UseVisualStyleBackColor = true;
@@ -176,6 +177,8 @@
             groupBox1.Controls.Add(textBoxPurpose);
             groupBox1.Controls.Add(label1);
             groupBox1.Location = new Point(12, 81);
+            groupBox1.MaximumSize = new Size(473, 690);
+            groupBox1.MinimumSize = new Size(473, 690);
             groupBox1.Name = "groupBox1";
             groupBox1.Size = new Size(473, 690);
             groupBox1.TabIndex = 14;
@@ -504,11 +507,22 @@
             textBoxPurpose.Size = new Size(354, 27);
             textBoxPurpose.TabIndex = 14;
             // 
+            // buttonImg
+            // 
+            buttonImg.Location = new Point(12, 777);
+            buttonImg.Name = "buttonImg";
+            buttonImg.Size = new Size(218, 29);
+            buttonImg.TabIndex = 15;
+            buttonImg.Text = "Добавить картинку";
+            buttonImg.UseVisualStyleBackColor = true;
+            buttonImg.Click += buttonImg_Click;
+            // 
             // FormRoom
             // 
             AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(497, 818);
+            Controls.Add(buttonImg);
             Controls.Add(groupBox1);
             Controls.Add(textName);
             Controls.Add(comboBoxBuildings);
@@ -576,5 +590,6 @@
         private Label label18;
         private TextBox textBoxFirstAidKit;
         private Label label19;
+        private Button buttonImg;
     }
 }

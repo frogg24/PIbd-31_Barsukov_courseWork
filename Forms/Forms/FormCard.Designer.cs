@@ -97,6 +97,7 @@
             Controls.Add(dataGridViewHistory);
             Controls.Add(dataGridViewTec);
             Controls.Add(labelName);
+            MinimumSize = new Size(818, 657);
             Name = "FormCard";
             Text = "Карточка аудитории";
             Load += FormCard_Load;

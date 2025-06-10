@@ -198,6 +198,9 @@ namespace Database.Migrations
                     b.Property<double?>("Illuminance")
                         .HasColumnType("double precision");
 
+                    b.Property<string>("ImageString")
+                        .HasColumnType("text");
+
                     b.Property<string>("LightingType")
                         .HasColumnType("text");
 

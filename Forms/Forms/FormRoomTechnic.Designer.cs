@@ -89,6 +89,8 @@
             Controls.Add(buttonSave);
             Controls.Add(labelBuilding);
             Controls.Add(labelName);
+            MaximumSize = new Size(360, 176);
+            MinimumSize = new Size(360, 176);
             Name = "FormRoomTechnic";
             Text = "Привязка техники";
             Load += FormRoomTechnic_Load;
